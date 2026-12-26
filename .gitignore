@@ -1,0 +1,11 @@
+data/*.sqlite*
+node_modules/
+.DS_Store
+desktop/build/
+desktop/test-build/
+desktop/dist/TechDeskDesktop.jar
+*.class
+*.log
+.env
+.env.*
+!.env.example
