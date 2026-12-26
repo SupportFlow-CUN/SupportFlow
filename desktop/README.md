@@ -1,67 +1,83 @@
-# TechDesk – Cliente de escritorio
+# SupportFlow – Cliente de escritorio
 
-Cliente de escritorio desarrollado en Java 21 y Swing. Consume la misma API REST de la versión web; no mantiene una copia independiente de la base de datos.
+Aplicación de escritorio desarrollada en Java 21 y Swing para la gestión de solicitudes de soporte técnico. Consume la misma API REST de la aplicación web y utiliza una base de datos centralizada a través del servidor.
+
+SupportFlow parte del código base de TechDesk, adaptado para el proyecto ACA de Calidad de Software.
 
 ## Requisitos
 
 - Java 21 o superior.
-- Servidor TechDesk iniciado desde la carpeta principal (con `npm start`).
-- Para uso en la misma computadora, dirección `http://localhost:3000`.
+- Servidor SupportFlow iniciado desde la carpeta principal del proyecto.
+- Dirección del servidor local: `http://localhost:3000`.
 
-## Ejecutar
+## Ejecución
 
-Ubica esta carpeta `desktop` dentro del proyecto `TechDesk`, al mismo nivel de `src`, `web` y `database`. Desde la terminal del proyecto, abre otra terminal para ejecutar el cliente sin detener el servidor:
+Desde la carpeta principal del proyecto, inicia el servidor:
 
 ```bash
-java -jar desktop/dist/TechDeskDesktop.jar
+npm start
 ```
 
-Usa el botón de cuenta de técnico de prueba para entrar o inicia sesión con cualquiera de las cuentas de demostración definidas en el README principal.
+Abre una segunda terminal, sin detener el servidor, y ejecuta:
+
+```bash
+java -jar desktop/dist/SupportFlowDesktop.jar
+```
+
+Inicia sesión con cualquiera de las cuentas de demostración definidas en el README principal.
 
 ## Funcionalidades
 
-- Inicio de sesión mediante la API.
+- Inicio de sesión mediante la API REST.
 - Consulta y filtrado de solicitudes.
 - Registro, asignación y cambio de estado según el rol.
 - Notas e historial de seguimiento.
-- Actualización desde el servidor central.
+- Actualización de información desde el servidor central.
 
-Las cuentas son ficticias y la versión es para demostración local. No expongas este servidor en Internet sin las medidas de seguridad indicadas en el README principal.
+Las cuentas son ficticias y el sistema está destinado a fines académicos y de demostración local. No exponer el servidor a Internet sin implementar las medidas de seguridad correspondientes.
 
 ## Estructura
 
 - `src/techdesk/TechDeskDesktop.java`: interfaz gráfica y coordinación de acciones.
-- `src/techdesk/ApiClient.java`: comunicación HTTP con las rutas REST.
+- `src/techdesk/ApiClient.java`: comunicación HTTP con la API REST.
 - `src/techdesk/Json.java`: codificación y lectura de JSON.
-- `dist/TechDeskDesktop.jar`: ejecutable compilado con Java 21.
+- `dist/SupportFlowDesktop.jar`: ejecutable compilado.
 - `tests/techdesk/SmokeTest.java`: prueba automatizada del cliente HTTP.
 
-## Compilar de nuevo con JDK 21
+Se conservan los nombres internos de los paquetes y las clases Java del código base para mantener la compatibilidad.
+
+## Compilación con JDK 21
 
 Ejecutar desde la carpeta principal del proyecto:
 
 ```bash
 mkdir -p desktop/build
 javac -encoding UTF-8 -d desktop/build desktop/src/techdesk/*.java
-jar --create --file desktop/dist/TechDeskDesktop.jar --main-class techdesk.TechDeskDesktop -C desktop/build .
+jar --create --file desktop/dist/SupportFlowDesktop.jar --main-class techdesk.TechDeskDesktop -C desktop/build .
 ```
 
 ## Pruebas
 
-El cliente HTTP de Java se probó contra el servidor Node.js con una base de datos de prueba independiente, validando inicio de sesión, registro, asignación, resolución, historial y consulta por otro rol. La apertura y el funcionamiento visual deben verificarse en el equipo del usuario.
+La aplicación de escritorio se ha verificado localmente mediante el inicio de sesión y la consulta de solicitudes sincronizadas con el servidor.
 
-Para ejecutar de nuevo la prueba (creará solicitudes ficticias), usa una instancia de prueba del servidor:
+El proyecto incluye una prueba automatizada del cliente HTTP para verificar funcionalidades como autenticación, registro, asignación, resolución e historial de solicitudes.
+
+Para ejecutar la prueba en macOS o Linux, inicia una instancia independiente del servidor:
 
 ```bash
 PORT=39121 DB_PATH=:memory: npm start
 ```
 
-Y, en otra terminal:
+En otra terminal, ejecuta:
 
 ```bash
 mkdir -p desktop/test-build
-javac -encoding UTF-8 -cp desktop/dist/TechDeskDesktop.jar -d desktop/test-build desktop/tests/techdesk/SmokeTest.java
-java -ea -cp "desktop/dist/TechDeskDesktop.jar:desktop/test-build" techdesk.SmokeTest http://localhost:39121
+javac -encoding UTF-8 -cp desktop/dist/SupportFlowDesktop.jar -d desktop/test-build desktop/tests/techdesk/SmokeTest.java
+java -ea -cp "desktop/dist/SupportFlowDesktop.jar:desktop/test-build" techdesk.SmokeTest http://localhost:39121
 ```
 
-Detén el servidor de prueba con Ctrl+C al terminar.
+En Windows, adapta los comandos al intérprete utilizado y usa punto y coma como separador del classpath de Java.
+
+Detén el servidor de prueba con Ctrl+C al finalizar.
+
+Los resultados de las pruebas automatizadas se documentarán durante la evaluación de calidad del proyecto.
