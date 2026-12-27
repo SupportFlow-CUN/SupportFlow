@@ -1,0 +1,21 @@
+✔ Flujo integrado: autenticación, roles, registro, seguimiento e historial (495.8793ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 740.6385
+ℹ start of coverage report
+ℹ --------------------------------------------------------------
+ℹ file          | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------
+ℹ src           |        |          |         | 
+ℹ  db.js        | 100.00 |    83.33 |  100.00 | 
+ℹ  server.js    |  90.24 |    72.34 |   83.33 | 32 39-41
+ℹ  service.js   | 100.00 |    77.42 |   93.75 | 
+ℹ --------------------------------------------------------------
+ℹ all files     |  96.95 |    75.65 |   92.00 | 
+ℹ --------------------------------------------------------------
+ℹ end of coverage report
