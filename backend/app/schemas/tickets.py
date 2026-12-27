@@ -1,9 +1,22 @@
-from typing import Literal
+from typing import Literal, TypedDict
 
 from pydantic import BaseModel, Field
 
 Priority = Literal["Baja", "Media", "Alta", "Crítica"]
 Category = Literal["Hardware", "Software", "Redes", "Cuentas y accesos", "Otros"]
+Status = Literal["Abierta", "En proceso", "Resuelta", "Cerrada"]
+
+
+class TicketUpdate(TypedDict, total=False):
+    status: Status
+    priority: Priority
+    technician_id: int | None
+    note: str
+
+
+class TechnicianResponse(BaseModel):
+    id: int
+    name: str
 
 
 class TicketCreate(BaseModel):
