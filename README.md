@@ -151,30 +151,57 @@ Los resultados, hallazgos e indicadores serán documentados durante las activida
 
 ## Trabajo colaborativo
 
-Cada integrante debe crear una rama independiente para desarrollar las actividades asignadas.
+- `main`: versión estable. Conserva la v1 hasta terminar la v2.
+- `develop`: integra el trabajo de la v2.
+- `feature/NUMERO-descripcion`: una rama por cada issue.
 
-Antes de comenzar, actualizar el repositorio local:
+Las tareas se gestionan en el [tablero Kanban](https://github.com/orgs/SupportFlow-CUN/projects/1).
+
+### Preparar el entorno
+
+Requiere Git y Docker Desktop.
 
 ```bash
-git switch main
-git pull --ff-only origin main
+git clone https://github.com/SupportFlow-CUN/SupportFlow.git
+cd SupportFlow
+git switch develop
+docker compose up -d --build --wait
 ```
 
-Crear una nueva rama:
+La aplicación web queda disponible en http://localhost:3000. Para detenerla, ejecutar `docker compose down`.
+
+### Trabajar en un issue
+
+1. Mover la tarjeta a **In progress** y crear la rama:
 
 ```bash
-git switch -c feature/nombre-de-la-tarea
+git switch develop
+git pull --ff-only
+git switch -c feature/NUMERO-descripcion
 ```
 
-Registrar y subir los cambios:
+2. Subir los cambios y abrir un Pull Request hacia `develop`:
 
 ```bash
 git add .
-git commit -m "Descripcion de los cambios realizados"
-git push -u origin feature/nombre-de-la-tarea
+git commit -m "Descripcion del cambio"
+git push -u origin HEAD
+gh pr create --base develop --title "Titulo del cambio" --body "Relacionado con #NUMERO"
 ```
 
-Los cambios deben integrarse a la rama principal mediante Pull Requests y revisión del equipo.
+3. Mover la tarjeta a **In review** y solicitar la revisión de otro integrante.
+4. Hacer el merge con el CI en verde y la aprobación.
+5. Cerrar el issue y verificar que la tarjeta esté en **Done**.
+
+### Verificar el backend
+
+Requiere [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv run --directory backend ruff check .
+uv run --directory backend pytest --cov=app
+```
+
 
 ## Seguridad
 
