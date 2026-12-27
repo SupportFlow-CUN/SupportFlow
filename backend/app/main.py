@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import WEB_DIR
 from app.core.database import initialize_database
 from app.core.errors import register_error_handlers
-from app.routers import auth
+from app.routers import auth, tickets
 
 
 @asynccontextmanager
@@ -39,5 +39,6 @@ def health() -> dict[str, str]:
 
 
 app.include_router(auth.router)
+app.include_router(tickets.router)
 # Los routers nuevos van antes de esta línea: "/" captura el resto de las rutas.
 app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
