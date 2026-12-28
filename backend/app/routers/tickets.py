@@ -3,14 +3,22 @@ import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
+from pydantic import TypeAdapter
 
 from app.core.errors import AppError
 from app.dependencies import Connection, CurrentUser
 from app.repositories.ticket_repository import TicketRepository
-from app.schemas.tickets import TicketCreate, TicketDetailResponse, TicketResponse
+from app.schemas.tickets import (
+    TechnicianResponse,
+    TicketCreate,
+    TicketDetailResponse,
+    TicketResponse,
+    TicketUpdate,
+)
 from app.services.ticket_service import TicketService, utf16_length
 
 router = APIRouter(prefix="/api/tickets", tags=["Solicitudes"])
+technicians_router = APIRouter(prefix="/api/technicians", tags=["Solicitudes"])
 
 
 def get_ticket_service(connection: Connection) -> TicketService:
@@ -77,3 +85,25 @@ def get_ticket(
     ticket_id: int, user: CurrentUser, service: TicketServiceDep
 ) -> TicketDetailResponse:
     return service.detail(user, ticket_id)
+
+
+@router.patch(
+    "/{ticket_id:int}",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": TypeAdapter(TicketUpdate).json_schema()}
+            },
+        }
+    },
+)
+def update_ticket(
+    ticket_id: int, user: CurrentUser, data: TicketData, service: TicketServiceDep
+) -> TicketResponse:
+    return service.update(user, ticket_id, data)
+
+
+@technicians_router.get("")
+def list_technicians(user: CurrentUser, service: TicketServiceDep) -> list[TechnicianResponse]:
+    return service.list_technicians(user)

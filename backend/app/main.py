@@ -40,5 +40,6 @@ def health() -> dict[str, str]:
 
 app.include_router(auth.router)
 app.include_router(tickets.router)
+app.include_router(tickets.technicians_router)
 # Los routers nuevos van antes de esta línea: "/" captura el resto de las rutas.
 app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

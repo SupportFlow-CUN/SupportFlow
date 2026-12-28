@@ -1,6 +1,8 @@
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 
-from app.schemas.tickets import HistoryResponse, TicketCreate, TicketResponse
+from app.schemas.tickets import HistoryResponse, TechnicianResponse, TicketCreate, TicketResponse
 
 TICKET_SELECT = """
 SELECT t.*, r.name AS requester_name, u.name AS technician_name
@@ -61,3 +63,51 @@ class TicketRepository:
             if ticket is None:
                 raise RuntimeError("No se pudo consultar la solicitud creada.")
             return ticket
+
+
+    def list_technicians(self) -> list[TechnicianResponse]:
+        rows = self._connection.execute(
+            "SELECT id, name FROM users WHERE role = 'technician' ORDER BY name"
+        )
+        return [TechnicianResponse.model_validate(dict(row)) for row in rows]
+
+    def find_technician(self, technician_id: int) -> TechnicianResponse | None:
+        row = self._connection.execute(
+            "SELECT id, name FROM users WHERE id = ? AND role = 'technician'",
+            (technician_id,),
+        ).fetchone()
+        return TechnicianResponse.model_validate(dict(row)) if row else None
+
+    @contextmanager
+    def update_transaction(self) -> Iterator[None]:
+        # Bloquea escrituras concurrentes antes de verificar estado y asignación.
+        with self._connection:
+            self._connection.execute("BEGIN IMMEDIATE")
+            yield
+
+    def update(
+        self,
+        ticket_id: int,
+        actor_id: int,
+        status: str,
+        priority: str,
+        technician_id: int | None,
+        events: list[str],
+    ) -> TicketResponse:
+        # El servicio abre una transacción que incluye validaciones y escritura.
+        self._connection.execute(
+            """
+            UPDATE tickets SET status = ?, priority = ?, technician_id = ?,
+                updated_at = datetime('now')
+            WHERE id = ?
+            """,
+            (status, priority, technician_id, ticket_id),
+        )
+        self._connection.executemany(
+            "INSERT INTO ticket_history(ticket_id, actor_id, event) VALUES (?, ?, ?)",
+            [(ticket_id, actor_id, event) for event in events],
+        )
+        ticket = self.find(ticket_id)
+        if ticket is None:
+            raise RuntimeError("No se pudo consultar la solicitud actualizada.")
+        return ticket
