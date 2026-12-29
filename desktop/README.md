@@ -1,28 +1,38 @@
 # SupportFlow – Cliente de escritorio
 
-Aplicación de escritorio desarrollada en Java 21 y Swing para la gestión de solicitudes de soporte técnico. Consume la misma API REST de la aplicación web y utiliza una base de datos centralizada a través del servidor.
+Aplicación de escritorio desarrollada en Java 21 y Swing para la gestión de solicitudes de soporte técnico. Consume la misma API REST desarrollada con FastAPI de la aplicación web y utiliza una base de datos centralizada a través del servidor.
 
 SupportFlow parte del código base de TechDesk, adaptado para el proyecto ACA de Calidad de Software.
 
 ## Requisitos
 
 - Java 21 o superior.
-- Servidor SupportFlow iniciado desde la carpeta principal del proyecto.
-- Dirección del servidor local: `http://localhost:3000`.
+- Python 3.12 o superior.
+- Gestor de dependencias uv.
+- Servidor FastAPI activo.
+- Dirección del servidor local: `http://127.0.0.1:3000`.
 
 ## Ejecución
 
 Desde la carpeta principal del proyecto, inicia el servidor:
 
 ```bash
-npm start
+cd backend
+uv sync --locked
+uv run uvicorn app.main:app --host 127.0.0.1 --port 3000
 ```
 
-Abre una segunda terminal, sin detener el servidor, y ejecuta:
+Abre una segunda terminal desde la carpeta principal del proyecto, sin detener el servidor, y ejecuta:
 
 ```bash
-java -jar desktop/dist/SupportFlowDesktop.jar
+mkdir -p desktop/build
+javac -encoding UTF-8 -d desktop/build desktop/src/techdesk/*.java
+java -cp desktop/build techdesk.TechDeskDesktop
 ```
+
+Configura la dirección del servidor en la pantalla de inicio de sesión:
+
+http://127.0.0.1:3000
 
 Inicia sesión con cualquiera de las cuentas de demostración definidas en el README principal.
 
@@ -33,6 +43,7 @@ Inicia sesión con cualquiera de las cuentas de demostración definidas en el RE
 - Registro, asignación y cambio de estado según el rol.
 - Notas e historial de seguimiento.
 - Actualización de información desde el servidor central.
+- Sincronización de solicitudes con la aplicación web.
 
 Las cuentas son ficticias y el sistema está destinado a fines académicos y de demostración local. No exponer el servidor a Internet sin implementar las medidas de seguridad correspondientes.
 
@@ -51,29 +62,44 @@ Se conservan los nombres internos de los paquetes y las clases Java del código 
 Ejecutar desde la carpeta principal del proyecto:
 
 ```bash
-mkdir -p desktop/build
+mkdir -p desktop/build desktop/dist
 javac -encoding UTF-8 -d desktop/build desktop/src/techdesk/*.java
 jar --create --file desktop/dist/SupportFlowDesktop.jar --main-class techdesk.TechDeskDesktop -C desktop/build .
 ```
 
+Para ejecutar el archivo JAR generado:
+
+```bash
+java -jar desktop/dist/SupportFlowDesktop.jar
+```
+
 ## Pruebas
 
-La aplicación de escritorio se ha verificado localmente mediante el inicio de sesión y la consulta de solicitudes sincronizadas con el servidor.
+La aplicación de escritorio se ha verificado localmente con los roles solicitante, administrador y técnico, mediante el inicio de sesión, registro, consulta, asignación y resolución de solicitudes sincronizadas con la aplicación web.
 
 El proyecto incluye una prueba automatizada del cliente HTTP para verificar funcionalidades como autenticación, registro, asignación, resolución e historial de solicitudes.
 
-Para ejecutar la prueba en macOS o Linux, inicia una instancia independiente del servidor:
+### Preparar el servidor de pruebas
+
+En macOS o Linux, desde la carpeta principal del proyecto:
 
 ```bash
-PORT=39121 DB_PATH=:memory: npm start
+cd backend
+SMOKE_DIR=$(mktemp -d)
+DB_PATH="$SMOKE_DIR/smoke.sqlite" uv run uvicorn app.main:app --host 127.0.0.1 --port 39121
 ```
 
-En otra terminal, ejecuta:
+La prueba requiere una base de datos nueva y vacía. Se debe generar un nuevo directorio temporal e iniciar nuevamente el servidor de pruebas para cada ejecución.
+
+### Ejecutar la prueba automatizada
+
+En otra terminal, desde la carpeta principal del proyecto:
 
 ```bash
-mkdir -p desktop/test-build
-javac -encoding UTF-8 -cp desktop/dist/SupportFlowDesktop.jar -d desktop/test-build desktop/tests/techdesk/SmokeTest.java
-java -ea -cp "desktop/dist/SupportFlowDesktop.jar:desktop/test-build" techdesk.SmokeTest http://localhost:39121
+mkdir -p desktop/build desktop/test-build
+javac -encoding UTF-8 -d desktop/build desktop/src/techdesk/*.java
+javac -encoding UTF-8 -cp desktop/build -d desktop/test-build desktop/tests/techdesk/SmokeTest.java
+java -ea -cp "desktop/build:desktop/test-build" techdesk.SmokeTest http://127.0.0.1:39121
 ```
 
 En Windows, adapta los comandos al intérprete utilizado y usa punto y coma como separador del classpath de Java.

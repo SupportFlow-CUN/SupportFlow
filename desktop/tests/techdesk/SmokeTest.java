@@ -6,9 +6,12 @@ public final class SmokeTest {
   var user=api.login("tecnico@techdesk.test","DemoTec123");
   assert "technician".equals(user.get("role"));
   var initial=api.tickets();
-  assert initial.size()>=3;
+  assert initial.isEmpty() : "La prueba requiere una base de datos nueva y vacía";
   var t=api.create(Map.of("title","Prueba escritorio","description","Conexión desde cliente Java","category","Hardware","location","Aula demo","priority","Media"));
   long id=((Number)t.get("id")).longValue();
+  assert api.tickets().stream().anyMatch(
+    v -> ((Number)v.get("id")).longValue() == id
+) : "La solicitud creada debe aparecer en el listado";
   Map<String,Object> update=new LinkedHashMap<>();
   update.put("technician_id",2L);update.put("status","En proceso");update.put("note","Caso tomado desde escritorio");
   var result=api.update(id,update);assert "En proceso".equals(result.get("status"));
