@@ -37,9 +37,36 @@ class ApiClient(private val serverUrl: String, private val token: String? = null
         }
     }
 
+    suspend fun createTicket(draft: TicketDraft): Long {
+        val ticket = draft.normalized()
+
+        val validationError = ticket.validationErrors().values.firstOrNull()
+        if (validationError != null) {
+            throw ApiException(validationError)
+        }
+
+        val body = JSONObject()
+            .put("title", ticket.title)
+            .put("description", ticket.description)
+            .put("category", ticket.category)
+            .put("location", ticket.location)
+            .put("priority", ticket.priority)
+
+        val response = request("POST", "/api/tickets", body)
+
+        return try {
+            JSONObject(response).getLong("id")
+        } catch (_: JSONException) {
+            throw ApiException(
+                "No se pudo confirmar el registro. Consulta la web antes de volver a enviar."
+            )
+        }
+    }
+
     suspend fun logout() {
         request("POST", "/api/logout")
     }
+
 
     /** Envía una petición y devuelve el JSON de la respuesta como texto. */
     suspend fun request(method: String, path: String, body: JSONObject? = null): String =

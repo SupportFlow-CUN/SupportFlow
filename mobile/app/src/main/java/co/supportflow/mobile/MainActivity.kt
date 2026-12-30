@@ -22,19 +22,28 @@ import androidx.compose.ui.Modifier
 import co.supportflow.mobile.ui.HomeScreen
 import co.supportflow.mobile.ui.LoginScreen
 import co.supportflow.mobile.ui.SessionViewModel
+import co.supportflow.mobile.ui.TicketFormScreen
+import co.supportflow.mobile.ui.TicketFormViewModel
 import co.supportflow.mobile.ui.theme.HeaderTop
 import co.supportflow.mobile.ui.theme.SupportFlowTheme
 
 class MainActivity : ComponentActivity() {
+
     private val viewModel: SessionViewModel by viewModels()
+    private val ticketFormViewModel: TicketFormViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         // Iconos claros sobre la franja verde de la barra de estado.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(
+                Color.TRANSPARENT,
+                Color.TRANSPARENT,
+            ),
         )
+
         setContent {
             SupportFlowTheme {
                 Scaffold(
@@ -52,7 +61,9 @@ class MainActivity : ComponentActivity() {
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding)
                         .imePadding()
+
                     val session = viewModel.session
+
                     if (session == null) {
                         LoginScreen(
                             initialServerUrl = viewModel.serverUrl,
@@ -61,8 +72,24 @@ class MainActivity : ComponentActivity() {
                             onLogin = viewModel::login,
                             modifier = contentModifier,
                         )
+                    } else if (ticketFormViewModel.isOpen) {
+                        TicketFormScreen(
+                            viewModel = ticketFormViewModel,
+                            onSubmit = {
+                                ticketFormViewModel.submit(
+                                    viewModel.serverUrl,
+                                    session.token,
+                                )
+                            },
+                            modifier = contentModifier,
+                        )
                     } else {
-                        HomeScreen(session.user, viewModel::logout, contentModifier)
+                        HomeScreen(
+                            user = session.user,
+                            onLogout = viewModel::logout,
+                            onCreateTicket = ticketFormViewModel::open,
+                            modifier = contentModifier,
+                        )
                     }
                 }
             }
