@@ -9,9 +9,11 @@ from app.core.errors import AppError
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserResponse
 from app.services.auth_service import AuthService
+from app.services.login_limiter import LoginLimiter
 from app.services.session_store import SessionStore
 
 _sessions = SessionStore()
+_login_limiter = LoginLimiter()
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -19,8 +21,13 @@ def get_sessions() -> SessionStore:
     return _sessions
 
 
+def get_login_limiter() -> LoginLimiter:
+    return _login_limiter
+
+
 Connection = Annotated[sqlite3.Connection, Depends(get_connection)]
 Sessions = Annotated[SessionStore, Depends(get_sessions)]
+Limiter = Annotated[LoginLimiter, Depends(get_login_limiter)]
 Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
 
@@ -38,8 +45,10 @@ def get_current_user(token: Token, sessions: Sessions) -> UserResponse:
     return user
 
 
-def get_auth_service(connection: Connection, sessions: Sessions) -> AuthService:
-    return AuthService(UserRepository(connection), sessions)
+def get_auth_service(
+    connection: Connection, sessions: Sessions, limiter: Limiter
+) -> AuthService:
+    return AuthService(UserRepository(connection), sessions, limiter)
 
 
 CurrentUser = Annotated[UserResponse, Depends(get_current_user)]
