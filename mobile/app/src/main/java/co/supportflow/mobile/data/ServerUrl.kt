@@ -2,7 +2,7 @@ package co.supportflow.mobile.data
 
 import java.net.URI
 
-const val DEFAULT_SERVER_URL = "http://localhost:3000"
+const val DEFAULT_SERVER_URL = "http://10.0.2.2:3000"
 
 /** Devuelve la dirección sin espacios ni barra final, o null si no es válida. */
 fun normalizeServerUrl(input: String): String? {
