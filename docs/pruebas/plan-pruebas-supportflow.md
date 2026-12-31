@@ -46,7 +46,7 @@ Ejecución: 29 y 30 de diciembre de 2026. Los números de la columna Evidencia a
 | CP-02 | Alta | Correo válido y contraseña errada | Mensaje "Credenciales incorrectas." y no ingresa | Mostró "Credenciales incorrectas." y no ingresó | ✅ Pasa | [1](evidencias/CP-02-1.png) |
 | CP-03 | Media | Campos vacíos; Ingresar | El navegador pide completar los campos | El navegador mostró "Rellena este campo" | ✅ Pasa | [1](evidencias/CP-03-1.png) |
 | CP-04 | Alta | Cerrar sesión y recargar la página (F5) | Permanece en el inicio de sesión | Tras cerrar sesión y recargar, permaneció en el inicio de sesión | ✅ Pasa | [1](evidencias/CP-04-1.png) · [2](evidencias/CP-04-2.png) |
-| CP-05 | Alta | 5 intentos seguidos con contraseña errada | El sistema limita o bloquea nuevos intentos (ISO 27001) | 7 intentos fallidos seguidos respondieron 401, sin límite ni bloqueo (DF-01) | ❌ Falla | [1](evidencias/CP-05-1.png) |
+| CP-05 | Alta | 5 intentos seguidos con contraseña errada | El sistema limita o bloquea nuevos intentos (ISO 27001) | Inicial (29/12): 7 intentos sin bloqueo (DF-01). Reprueba (30/12): 5 respuestas 401 y la sexta 429, "Demasiados intentos fallidos. Intenta de nuevo en 15 minutos." | ✅ Pasa | [1](evidencias/CP-05-1.png) · [2](evidencias/CP-05-2.png) · [3](evidencias/CP-05-3.png) |
 
 ### Registro de solicitudes
 
@@ -105,7 +105,7 @@ Severidad: Crítica, Alta, Media o Baja.
 
 | ID | Caso | Descripción y pasos para reproducir | Severidad | Issue | Estado |
 |---|---|---|---|---|---|
-| DF-01 | CP-05 | El inicio de sesión no limita los intentos fallidos. Ingresar varias veces seguidas con una contraseña errada: siempre responde 401 y permite seguir intentando. | Alta | #7 | Abierto |
+| DF-01 | CP-05 | El inicio de sesión no limita los intentos fallidos. Ingresar varias veces seguidas con una contraseña errada: siempre responde 401 y permite seguir intentando. | Alta | #7 | Cerrado: corregido en el PR #27 y verificado con CP-05 el 30/12 |
 | DF-02 | CP-18 | La API permite agregar notas a una solicitud Cerrada, aunque la web oculta el formulario. Enviar `PATCH /api/tickets/{id}` con `{"note": "extra"}`: responde 200. | Media | Por crear | Abierto |
 | DF-03 | CP-17 | Una nota con solo espacios bloquea todo el cambio e indica que es obligatoria, aunque sin nota sí se guarda. Cambiar la prioridad, escribir espacios en la nota y guardar. | Media | Por crear | Abierto |
 | DF-04 | CP-21 | Al perderse la sesión, la web avisa pero no regresa al inicio de sesión y sigue mostrando los datos anteriores. Reiniciar el servidor con la sesión abierta y pulsar Actualizar. | Media | Por crear | Abierto |
@@ -123,12 +123,12 @@ Severidad: Crítica, Alta, Media o Baja.
 | Indicador | Valor |
 |---|---|
 | Casos diseñados | 26 |
-| Ejecutados / Aprobados / Fallidos / Bloqueados | 26 / 21 / 5 / 0 |
-| % de aprobación (aprobados / ejecutados x 100) | 80,8 % |
-| Defectos por severidad | Crítica 0 · Alta 1 · Media 3 · Baja 2 (total 6) |
-| Pruebas automatizadas del backend (pytest) | 27 de 27 aprobadas |
+| Ejecutados / Aprobados / Fallidos / Bloqueados | 26 / 22 / 4 / 0 |
+| % de aprobación (aprobados / ejecutados x 100) | 84,6 % (ejecución inicial: 80,8 %) |
+| Defectos por severidad | Crítica 0 · Alta 1 · Media 3 · Baja 2 (total 6: 1 cerrado, 5 abiertos) |
+| Pruebas automatizadas del backend (pytest) | 34 de 34 aprobadas |
 | Cobertura del backend (pytest-cov) | 99 % (mínimo exigido: 80 %) |
 
-**Conclusión.** Se ejecutó el 100 % de los casos y no quedan defectos críticos abiertos, por lo que se cumplen los criterios de salida. Las funciones principales, los permisos por rol, la sincronización entre web y escritorio y la persistencia de los datos funcionan según lo esperado. Se recomienda corregir primero DF-01, por su efecto en la seguridad, y repetir los casos CP-05, CP-10, CP-17, CP-18 y CP-21 después de las correcciones. La aplicación móvil queda pendiente de prueba.
+**Conclusión.** Se ejecutó el 100 % de los casos y no quedan defectos críticos abiertos, por lo que se cumplen los criterios de salida. Las funciones principales, los permisos por rol, la sincronización entre web y escritorio y la persistencia de los datos funcionan según lo esperado. El defecto de mayor severidad (DF-01) se corrigió y se verificó. Quedan por corregir y volver a probar CP-10, CP-17, CP-18 y CP-21. La aplicación móvil queda pendiente de prueba.
 
 **Uso de IA.** Claude (Anthropic) apoyó el diseño de los casos, la revisión previa de la API, la medición de cobertura y la redacción de este informe. La ejecución manual y las capturas son de Brayan David Jiménez.
