@@ -14,10 +14,9 @@ class AuthService:
 
     def login(self, email: str, password: str) -> LoginResponse:
         email = email.strip().lower()
-        self._limiter.ensure_allowed(email)
+        self._limiter.register_attempt(email)
         row = self._users.find_by_email(email)
         if row is None or not verify_password(password, row["password_hash"]):
-            self._limiter.record_failure(email)
             raise AppError(401, "Credenciales incorrectas.")
         self._limiter.reset(email)
         user = UserResponse(id=row["id"], name=row["name"], email=row["email"], role=row["role"])

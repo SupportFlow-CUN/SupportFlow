@@ -18,19 +18,17 @@ class LoginLimiter:
         self._lock = Lock()
         self._failures: dict[str, tuple[int, datetime]] = {}
 
-    def ensure_allowed(self, email: str) -> None:
+    def register_attempt(self, email: str) -> None:
+        """Comprueba el límite y cuenta el intento en un solo paso, antes de validar la clave."""
         with self._lock:
             self._remove_expired()
             attempts, _ = self._failures.get(email, (0, None))
-        if attempts >= MAX_LOGIN_ATTEMPTS:
-            raise AppError(
-                429,
-                f"Demasiados intentos fallidos. Intenta de nuevo en {LOGIN_LOCK_MINUTES} minutos.",
-            )
-
-    def record_failure(self, email: str) -> None:
-        with self._lock:
-            attempts, _ = self._failures.get(email, (0, None))
+            if attempts >= MAX_LOGIN_ATTEMPTS:
+                raise AppError(
+                    429,
+                    "Demasiados intentos fallidos. "
+                    f"Intenta de nuevo en {LOGIN_LOCK_MINUTES} minutos.",
+                )
             expires_at = self._now() + timedelta(minutes=LOGIN_LOCK_MINUTES)
             self._failures[email] = (attempts + 1, expires_at)
 

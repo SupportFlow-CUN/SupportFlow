@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -49,15 +50,24 @@ def test_successful_login_resets_attempts(client):
     assert _login(client, ADMIN_PASSWORD).status_code == 200
 
 
+def test_simultaneous_attempts_do_not_exceed_the_limit(client):
+    requests = MAX_LOGIN_ATTEMPTS * 3
+    with ThreadPoolExecutor(max_workers=requests) as executor:
+        responses = list(executor.map(lambda _: _login(client, "incorrecta"), range(requests)))
+    statuses = [response.status_code for response in responses]
+    assert statuses.count(401) == MAX_LOGIN_ATTEMPTS
+    assert statuses.count(429) == requests - MAX_LOGIN_ATTEMPTS
+
+
 def test_block_ends_after_lock_time():
     current = datetime(2026, 12, 30, tzinfo=UTC)
     limiter = LoginLimiter(now=lambda: current)
     for _ in range(MAX_LOGIN_ATTEMPTS):
-        limiter.record_failure(ADMIN)
+        limiter.register_attempt(ADMIN)
 
     current += timedelta(minutes=LOGIN_LOCK_MINUTES) - timedelta(seconds=1)
     with pytest.raises(AppError):
-        limiter.ensure_allowed(ADMIN)
+        limiter.register_attempt(ADMIN)
 
     current += timedelta(seconds=1)
-    limiter.ensure_allowed(ADMIN)
+    limiter.register_attempt(ADMIN)
