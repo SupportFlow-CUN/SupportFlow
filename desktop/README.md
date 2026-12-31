@@ -49,7 +49,13 @@ Las cuentas son ficticias y el sistema está destinado a fines académicos y de 
 
 ## Estructura
 
-- `src/techdesk/TechDeskDesktop.java`: interfaz gráfica y coordinación de acciones.
+- `src/techdesk/TechDeskDesktop.java`: coordinación de la aplicación, sesión y operaciones con la API.
+- `src/techdesk/LoginPanel.java`: interfaz de inicio de sesión.
+- `src/techdesk/TicketListPanel.java`: listado, búsqueda, filtros y selección de solicitudes.
+- `src/techdesk/TicketDetailDialog.java`: detalle, edición, notas e historial.
+- `src/techdesk/TicketCreateDialog.java`: formulario de creación de solicitudes.
+- `src/techdesk/UiStyles.java`: estilos y componentes visuales compartidos.
+- `src/techdesk/TicketData.java`: constantes y utilidades compartidas para las solicitudes.
 - `src/techdesk/ApiClient.java`: comunicación HTTP con la API REST.
 - `src/techdesk/Json.java`: codificación y lectura de JSON.
 - `dist/SupportFlowDesktop.jar`: ejecutable compilado.
