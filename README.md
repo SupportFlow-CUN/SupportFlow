@@ -229,6 +229,7 @@ Las instrucciones de la prueba automatizada del cliente Java se encuentran en [d
 | [ISO 9001](docs/iso/iso-9001.md) | Gestión de la calidad en el proceso |
 | [ISO 27001](docs/iso/iso-27001.md) | Riesgos y controles de seguridad |
 | [ISO 29119](docs/pruebas/plan-pruebas-supportflow.md) | Plan, casos, defectos y resultados de pruebas |
+| [Métricas](docs/metricas/reporte-metricas.md) | Proyecto, proceso y producto, con la comparación entre v1 y v2 |
 | [Métricas de la v1](docs/metricas/v1-pruebas.txt) | Pruebas y cobertura del caso base |
 
 ## Trabajo colaborativo
@@ -302,7 +303,7 @@ No publicar el servidor directamente en Internet sin implementar HTTPS, retirar 
 - [x] Evaluación de código limpio.
 - [x] Evaluación de normas ISO.
 - [x] Ejecución y documentación de pruebas.
-- [ ] Reporte de métricas.
+- [x] Reporte de métricas.
 - [x] Diagramas UML.
 - [ ] Informe final y video de sustentación.
 
