@@ -106,11 +106,11 @@ Severidad: Crítica, Alta, Media o Baja.
 | ID | Caso | Descripción y pasos para reproducir | Severidad | Issue | Estado |
 |---|---|---|---|---|---|
 | DF-01 | CP-05 | El inicio de sesión no limita los intentos fallidos. Ingresar varias veces seguidas con una contraseña errada: siempre responde 401 y permite seguir intentando. | Alta | #7 | Cerrado: corregido en el PR #27 y verificado con CP-05 el 30/12 |
-| DF-02 | CP-18 | La API permite agregar notas a una solicitud Cerrada, aunque la web oculta el formulario. Enviar `PATCH /api/tickets/{id}` con `{"note": "extra"}`: responde 200. | Media | Por crear | Abierto |
-| DF-03 | CP-17 | Una nota con solo espacios bloquea todo el cambio e indica que es obligatoria, aunque sin nota sí se guarda. Cambiar la prioridad, escribir espacios en la nota y guardar. | Media | Por crear | Abierto |
-| DF-04 | CP-21 | Al perderse la sesión, la web avisa pero no regresa al inicio de sesión y sigue mostrando los datos anteriores. Reiniciar el servidor con la sesión abierta y pulsar Actualizar. | Media | Por crear | Abierto |
-| DF-05 | CP-10 | Error de concordancia: el mensaje dice "Categoría no válido". Enviar una categoría inexistente por la API. | Baja | Por crear | Abierto |
-| DF-06 | CP-22 | El encabezado del escritorio muestra el logo "TD" (nombre anterior) en vez de "SF". Iniciar sesión en la aplicación de escritorio. | Baja | Por crear | Abierto |
+| DF-02 | CP-18 | La API permite agregar notas a una solicitud Cerrada, aunque la web oculta el formulario. Enviar `PATCH /api/tickets/{id}` con `{"note": "extra"}`: responde 200. | Media | #37 | Abierto |
+| DF-03 | CP-17 | Una nota con solo espacios bloquea todo el cambio e indica que es obligatoria, aunque sin nota sí se guarda. Cambiar la prioridad, escribir espacios en la nota y guardar. | Media | #38 | Abierto |
+| DF-04 | CP-21 | Al perderse la sesión, la web avisa pero no regresa al inicio de sesión y sigue mostrando los datos anteriores. Reiniciar el servidor con la sesión abierta y pulsar Actualizar. | Media | #39 | Abierto |
+| DF-05 | CP-10 | Error de concordancia: el mensaje dice "Categoría no válido". Enviar una categoría inexistente por la API. | Baja | #40 | Abierto |
+| DF-06 | CP-22 | El encabezado del escritorio muestra el logo "TD" (nombre anterior) en vez de "SF". Iniciar sesión en la aplicación de escritorio. | Baja | #41 | Abierto |
 
 **Observaciones y mejoras (no se cuentan como defectos)**
 
