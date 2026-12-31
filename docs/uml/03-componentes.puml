@@ -1,0 +1,32 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam componentStyle uml2
+package "Clientes" {
+  [Web\nindex.html, app.js, style.css] as Web
+  [Escritorio Java Swing\nvistas y ApiClient] as Desk
+  [Móvil Android Kotlin\npantallas, ViewModels y ApiClient] as Mob
+}
+package "Backend FastAPI" {
+  [main.py] as Main
+  [routers\nauth, tickets] as Rout
+  [services] as Serv
+  [repositories] as Repo
+  [core\nsecurity, database, errors] as Core
+}
+database "SQLite" as DB
+interface "API REST\nHTTP/JSON" as API
+Web --> API
+Desk --> API
+Mob --> API
+API - Main
+Main ..> Web : entrega los archivos
+Main --> Rout
+Rout --> Serv
+Serv --> Repo
+Serv ..> Core
+Repo --> DB
+Core ..> DB : crea tablas
+@enduml
