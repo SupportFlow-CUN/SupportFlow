@@ -5,7 +5,12 @@ skinparam defaultFontName Arial
 skinparam backgroundColor white
 skinparam componentStyle uml2
 package "Clientes" {
-  [Web\nindex.html, app.js, style.css] as Web
+  package "Web (index.html, style.css)" {
+    [app.js\narranque y eventos] as App
+    [Interfaz\nticket-list, ticket-form,\nticket-detail, ui] as Ui
+    [session.js] as Ses
+    [api.js] as Web
+  }
   [Escritorio Java Swing\nvistas y ApiClient] as Desk
   [Móvil Android Kotlin\npantallas, ViewModels y ApiClient] as Mob
 }
@@ -18,11 +23,17 @@ package "Backend FastAPI" {
 }
 database "SQLite" as DB
 interface "API REST\nHTTP/JSON" as API
+App --> Ui
+App --> Ses
+App --> Web
+Ui --> Web
+Ui --> Ses
+Web --> Ses : token
 Web --> API
 Desk --> API
 Mob --> API
 API - Main
-Main ..> Web : entrega los archivos
+Main ..> App : entrega los archivos
 Main --> Rout
 Rout --> Serv
 Serv --> Repo
