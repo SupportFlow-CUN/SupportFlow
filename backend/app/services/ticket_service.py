@@ -19,6 +19,7 @@ JS_WHITESPACE = (
     "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 )
 
+FEMININE_LABELS = {"Descripción", "Categoría", "Ubicación", "Prioridad", "Nota"}
 
 TRANSITIONS = {
     "Abierta": ("En proceso", "Cerrada"),
@@ -53,8 +54,10 @@ def _update_events(
     technician_id = technician.id if technician else None
     if technician_id != ticket.technician_id:
         events.append(f"Asignación: {technician.name if technician else 'Sin asignar'}")
-    if "note" in data and data["note"] != "":
-        events.append(f"Nota: {_text(data['note'], 'Nota', 500)}")
+    note = data.get("note", "")
+    # Una nota vacía o con solo espacios se ignora; cualquier otro valor se valida.
+    if not isinstance(note, str) or note.strip(JS_WHITESPACE):
+        events.append(f"Nota: {_text(note, 'Nota', 500)}")
     return events
 
 
@@ -62,16 +65,22 @@ def utf16_length(value: str) -> int:
     return len(value.encode("utf-16-le", errors="surrogatepass")) // 2
 
 
+def _agree(label: str, adjective: str) -> str:
+    """Concuerda el adjetivo con el género del campo: "Categoría no válida"."""
+    return adjective[:-1] + "a" if label in FEMININE_LABELS else adjective
+
+
 def _text(value: Any, label: str, maximum: int) -> str:
     cleaned = value.strip(JS_WHITESPACE) if isinstance(value, str) else ""
     if not cleaned or utf16_length(cleaned) > maximum:
-        raise AppError(400, f"{label} es obligatorio (máximo {maximum} caracteres).")
+        required = _agree(label, "obligatorio")
+        raise AppError(400, f"{label} es {required} (máximo {maximum} caracteres).")
     return cleaned
 
 
 def _choice(value: Any, choices: tuple, label: str) -> str:
     if not isinstance(value, str) or value not in choices:
-        raise AppError(400, f"{label} no válido.")
+        raise AppError(400, f"{label} no {_agree(label, 'válido')}.")
     return value
 
 
@@ -143,9 +152,7 @@ class TicketService:
             technician = self._validate_technician(data.get("technician_id", ticket.technician_id))
             technician_id = technician.id if technician else None
             _check_technician_permission(user, ticket, technician_id)
-            if ticket.status == "Cerrada" and (
-                status, priority, technician_id
-            ) != (ticket.status, ticket.priority, ticket.technician_id):
-                raise AppError(400, "Una solicitud cerrada no se modifica.")
             events = _update_events(ticket, status, priority, technician, data)
+            if ticket.status == "Cerrada" and events:
+                raise AppError(400, "Una solicitud cerrada no se modifica.")
             return self._tickets.update(ticket_id, user.id, status, priority, technician_id, events)
