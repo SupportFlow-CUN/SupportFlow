@@ -54,9 +54,18 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Ignora respuestas tardías de una sesión que ya no está activa. */
+    fun expireSession(token: String): Boolean {
+        if (session?.token != token) return false
+        session = null
+        error = "Tu sesión ha vencido. Inicia sesión nuevamente."
+        return true
+    }
+
     fun logout() {
         val token = session?.token ?: return
         session = null
+        error = null
         viewModelScope.launch {
             try {
                 ApiClient(serverUrl, token).logout()

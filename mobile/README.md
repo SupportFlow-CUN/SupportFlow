@@ -72,3 +72,66 @@ Las pruebas instrumentadas se ejecutaron en el emulador SupportFlow-Test con And
 - Simulación de interrupción del servidor y recuperación del servicio sin pérdida de solicitudes.
 
 La modificación del estado y el registro de notas desde la aplicación móvil corresponden al Issue #12.
+
+## Gestión de solicitudes (Issue #12)
+
+- Cambio de estado desde el detalle de la solicitud.
+- Registro de notas de seguimiento.
+- Gestión disponible para técnicos autorizados y administradores.
+- Consulta de solo lectura para solicitantes.
+- Solicitudes cerradas de solo lectura para todos los roles: no permiten cambios de estado ni nuevas notas (ajuste a la regla de la API del PR #43).
+- Validación de transiciones de estado.
+- Actualización del historial con responsable y fecha.
+- Manejo de errores y prevención de envíos simultáneos.
+
+### Endpoint utilizado
+
+- PATCH /api/tickets/{id}
+
+### Resultados de validación
+
+Fecha: 30 de diciembre de 2026.
+
+| Tipo de prueba | Ejecutadas | Fallos | Éxito |
+|---|---:|---:|---:|
+| Unitarias | 19 | 0 | 100% |
+| Instrumentadas | 27 | 0 | 100% |
+| Total | 46 | 0 | 100% |
+
+Se verificaron funcionalmente los permisos del solicitante,
+técnico y administrador, los cambios de estado y el registro
+de notas en el historial mediante el emulador Android.
+
+### Mejora adicional: manejo de sesión vencida (HTTP 401)
+
+- Redirección automática al inicio de sesión.
+- Mensaje informativo de sesión vencida.
+- Limpieza de datos de la sesión anterior.
+- Diferenciación entre errores 401, 403 y de conexión.
+- Validación mediante reinicio del backend y emulador Android.
+- Incorporación de 3 pruebas unitarias y 6 instrumentadas.
+
+Resultados de validación después de incorporar la mejora:
+
+| Tipo de prueba | Aprobadas | Fallos | Éxito |
+|---|---:|---:|---:|
+| Unitarias | 22 | 0 | 100% |
+| Instrumentadas | 33 | 0 | 100% |
+| Total | 55 | 0 | 100% |
+
+### Ajuste de revisión del PR #45
+
+Fecha: 31 de diciembre de 2026.
+
+- Bloqueo de edición y registro de notas en solicitudes cerradas.
+- Consulta de solo lectura para todos los roles.
+- Actualización de las pruebas unitarias e instrumentadas.
+- Compatibilidad con la nueva regla de la API del PR #43.
+
+| Tipo de prueba | Aprobadas | Fallos |
+|---|---:|---:|
+| Unitarias | 29 | 0 |
+| Instrumentadas | 33 | 0 |
+| Total | 62 | 0 |
+
+Resultado: 100% de pruebas aprobadas.
