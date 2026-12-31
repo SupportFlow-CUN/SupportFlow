@@ -81,6 +81,20 @@ class ApiClient(private val serverUrl: String, private val token: String? = null
         }
     }
 
+    suspend fun updateTicket(id: Long, currentStatus: String, update: TicketUpdate): Ticket {
+        val normalized = update.normalized(currentStatus)
+        normalized.validationError(currentStatus)?.let { throw ApiException(it) }
+
+        val response = request("PATCH", "/api/tickets/$id", TicketJson.updateBody(normalized))
+        return try {
+            TicketJson.single(response)
+        } catch (_: JSONException) {
+            throw ApiException(
+                "No se pudo confirmar la actualización. Actualiza el detalle antes de volver a guardar."
+            )
+        }
+    }
+
     suspend fun logout() {
         request("POST", "/api/logout")
     }

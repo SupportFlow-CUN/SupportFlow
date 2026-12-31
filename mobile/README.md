@@ -72,3 +72,31 @@ Las pruebas instrumentadas se ejecutaron en el emulador SupportFlow-Test con And
 - Simulación de interrupción del servidor y recuperación del servicio sin pérdida de solicitudes.
 
 La modificación del estado y el registro de notas desde la aplicación móvil corresponden al Issue #12.
+
+## Gestión de solicitudes (Issue #12)
+
+- Cambio de estado desde el detalle de la solicitud.
+- Registro de notas de seguimiento.
+- Gestión disponible para técnicos autorizados y administradores.
+- Consulta de solo lectura para solicitantes.
+- Validación de transiciones de estado.
+- Actualización del historial con responsable y fecha.
+- Manejo de errores y prevención de envíos simultáneos.
+
+### Endpoint utilizado
+
+- PATCH /api/tickets/{id}
+
+### Resultados de validación
+
+Fecha: 30 de diciembre de 2026.
+
+| Tipo de prueba | Ejecutadas | Fallos | Éxito |
+|---|---:|---:|---:|
+| Unitarias | 19 | 0 | 100% |
+| Instrumentadas | 27 | 0 | 100% |
+| Total | 46 | 0 | 100% |
+
+Se verificaron funcionalmente los permisos del solicitante,
+técnico y administrador, los cambios de estado y el registro
+de notas en el historial mediante el emulador Android.

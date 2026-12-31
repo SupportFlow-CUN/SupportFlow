@@ -97,6 +97,12 @@ class MainActivity : ComponentActivity() {
                                 ticketDetailViewModel.refresh(viewModel.serverUrl, session.token)
                             },
                             modifier = contentModifier,
+                            user = session.user,
+                            management = ticketDetailViewModel.management,
+                            onDraftChange = ticketDetailViewModel::updateDraft,
+                            onSave = {
+                                ticketDetailViewModel.save(session.user, viewModel.serverUrl, session.token)
+                            },
                         )
                     } else {
                         // Al iniciar sesión o regresar del formulario, consulta los datos actuales.

@@ -10,6 +10,14 @@ object TicketJson {
         return List(array.length()) { index -> ticket(array.getJSONObject(index)) }
     }
 
+    fun single(response: String): Ticket = ticket(JSONObject(response))
+
+    /** Solo envía los campos que se desea modificar; no altera prioridad ni asignación. */
+    fun updateBody(update: TicketUpdate): JSONObject = JSONObject().apply {
+        update.status?.let { put("status", it) }
+        if (update.note.isNotEmpty()) put("note", update.note)
+    }
+
     fun detail(response: String): TicketDetail {
         val json = JSONObject(response)
         val history = json.getJSONArray("history")

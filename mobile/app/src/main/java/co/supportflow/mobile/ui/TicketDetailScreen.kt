@@ -25,6 +25,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import co.supportflow.mobile.data.Ticket
 import co.supportflow.mobile.data.TicketHistoryEntry
+import co.supportflow.mobile.data.TicketManagement
+import co.supportflow.mobile.data.TicketUpdate
+import co.supportflow.mobile.data.User
 
 @Composable
 fun TicketDetailScreen(
@@ -32,8 +35,12 @@ fun TicketDetailScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    user: User? = null,
+    management: TicketManagementState = TicketManagementState(),
+    onDraftChange: (TicketUpdate) -> Unit = {},
+    onSave: () -> Unit = {},
 ) {
-    BackHandler(onBack = onBack)
+    BackHandler { if (!management.saving) onBack() }
 
     Column(
         modifier = modifier.fillMaxSize().padding(20.dp),
@@ -44,18 +51,27 @@ fun TicketDetailScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) {
+            TextButton(onClick = onBack, enabled = !management.saving) {
                 Text("Volver")
             }
             OutlinedButton(
                 onClick = onRefresh,
-                enabled = state != TicketDetailState.Loading,
+                enabled = state != TicketDetailState.Loading && !management.saving,
             ) {
                 Text("Actualizar")
             }
         }
 
         Text("Detalle de solicitud", style = MaterialTheme.typography.headlineSmall)
+
+        if (state is TicketDetailState.Content) {
+            management.message?.let {
+                Text(it, color = MaterialTheme.colorScheme.primary)
+            }
+            management.error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
+        }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (state) {
@@ -90,6 +106,18 @@ fun TicketDetailScreen(
                         modifier = Modifier.fillMaxSize().testTag("ticket_detail_content"),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        if (user != null && TicketManagement.canManage(user, detail.ticket)) {
+                            item {
+                                TicketManagementForm(detail.ticket, management, onDraftChange, onSave)
+                            }
+                        } else if (user != null) {
+                            item {
+                                Text(
+                                    "Consulta de solo lectura.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         item {
                             TicketInformation(detail.ticket)
                         }
