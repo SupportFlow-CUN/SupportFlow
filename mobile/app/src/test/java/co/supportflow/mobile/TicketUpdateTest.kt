@@ -59,9 +59,24 @@ class TicketUpdateTest {
     }
 
     @Test
-    fun closedTicketAllowsNoteButNotStatusChange() {
-        assertNull(TicketUpdate(note = "Seguimiento").validationError("Cerrada"))
+    fun closedTicketRejectsNotesAndStatusChangesForAllRoles() {
+        val closed = ticket.copy(status = "Cerrada")
+        val admin = User(1, "Admin", "", "admin")
+        val technician = User(2, "Técnico", "", "technician")
+        val requester = User(3, "Docente", "", "requester")
+
+        assertFalse(TicketManagement.canManage(admin, closed))
+        assertFalse(TicketManagement.canManage(technician, closed))
+        assertFalse(TicketManagement.canManage(technician, closed.copy(technicianId = 2)))
+        assertFalse(TicketManagement.canManage(requester, closed))
+        assertEquals(
+            "No se permite modificar una solicitud cerrada.",
+            TicketUpdate(note = "Seguimiento").validationError("Cerrada"),
+        )
+        assertNotNull(TicketUpdate(status = "En proceso").validationError("Cerrada"))
         assertNotNull(TicketUpdate(status = "En proceso", note = "Seguimiento").validationError("Cerrada"))
+        assertNotNull(TicketUpdate(status = "Cerrada", note = "Seguimiento").validationError("Cerrada"))
+        assertNull(TicketUpdate(status = "Cerrada").validationError("Abierta"))
     }
 
     @Test

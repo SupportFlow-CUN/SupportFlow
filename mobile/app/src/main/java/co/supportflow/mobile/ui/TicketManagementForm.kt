@@ -35,6 +35,8 @@ fun TicketManagementForm(
     onDraftChange: (TicketUpdate) -> Unit,
     onSave: () -> Unit,
 ) {
+    if (ticket.status == "Cerrada") return
+
     val draft = management.draft
     val enabled = !management.saving && !management.needsRefresh
     val transitions = TicketManagement.allowedTransitions(ticket.status)
@@ -91,7 +93,7 @@ fun TicketManagementForm(
                     }
                 }
             } else {
-                Text("No hay cambios de estado disponibles. Puedes registrar una nota.")
+                Text("No hay cambios de estado disponibles.")
             }
 
             OutlinedTextField(

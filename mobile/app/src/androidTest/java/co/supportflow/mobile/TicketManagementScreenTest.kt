@@ -122,17 +122,34 @@ class TicketManagementScreenTest {
     }
 
     @Test
-    fun closedTicketAllowsNoteOnly() {
-        var submitted: TicketUpdate? = null
-        showForm(
-            selected = ticket.copy(status = "Cerrada"),
-            initial = TicketManagementState(draft = TicketUpdate(note = "Seguimiento")),
-            onSave = { submitted = it },
-        )
-        compose.onNodeWithTag("ticket_update_status").assertDoesNotExist()
-        compose.onNodeWithTag("ticket_update_note").assertIsDisplayed()
-        compose.onNodeWithTag("ticket_update_save").performScrollTo().assertIsEnabled().performClick()
-        compose.runOnIdle { assertEquals(TicketUpdate(note = "Seguimiento"), submitted) }
+    fun closedTicketIsReadOnlyForAdminAndTechnician() {
+        val closed = ticket.copy(status = "Cerrada", technicianId = 2)
+        val activeUser = mutableStateOf(User(1, "Admin", "admin@test.local", "admin"))
+        compose.setContent {
+            SupportFlowTheme {
+                TicketDetailScreen(
+                    state = TicketDetailState.Content(TicketDetail(closed, emptyList())),
+                    onBack = {},
+                    onRefresh = {},
+                    user = activeUser.value,
+                    management = TicketManagementState(draft = TicketUpdate(note = "Seguimiento")),
+                )
+            }
+        }
+
+        fun assertReadOnly() {
+            compose.onNodeWithText("Consulta de solo lectura.").assertIsDisplayed()
+            compose.onNodeWithTag("ticket_management_form").assertDoesNotExist()
+            compose.onNodeWithTag("ticket_update_status").assertDoesNotExist()
+            compose.onNodeWithTag("ticket_update_note").assertDoesNotExist()
+            compose.onNodeWithTag("ticket_update_save").assertDoesNotExist()
+        }
+
+        assertReadOnly()
+        compose.runOnIdle {
+            activeUser.value = User(2, "Técnico", "tecnico@test.local", "technician")
+        }
+        assertReadOnly()
     }
 
     @Test

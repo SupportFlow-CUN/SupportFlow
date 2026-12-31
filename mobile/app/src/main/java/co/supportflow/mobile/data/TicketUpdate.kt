@@ -9,10 +9,13 @@ object TicketManagement {
         else -> emptyList()
     }
 
-    fun canManage(user: User, ticket: Ticket): Boolean = when (user.role) {
-        "admin" -> true
-        "technician" -> ticket.technicianId == null || ticket.technicianId == user.id.toLong()
-        else -> false
+    fun canManage(user: User, ticket: Ticket): Boolean {
+        if (ticket.status == "Cerrada") return false
+        return when (user.role) {
+            "admin" -> true
+            "technician" -> ticket.technicianId == null || ticket.technicianId == user.id.toLong()
+            else -> false
+        }
     }
 }
 
@@ -29,6 +32,8 @@ data class TicketUpdate(
     fun validationError(currentStatus: String): String? {
         val update = normalized(currentStatus)
         return when {
+            currentStatus == "Cerrada" ->
+                "No se permite modificar una solicitud cerrada."
             update.status != null && update.status !in TicketManagement.allowedTransitions(currentStatus) ->
                 "No se permite ese cambio de estado."
             update.note.length > MAX_NOTE_LENGTH ->
