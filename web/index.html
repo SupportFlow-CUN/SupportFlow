@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportFlow · Soporte técnico</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportFlow · Soporte técnico</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
 <body>
 <main id="login" class="login">
  <div class="login-brand"><div class="logo"><span>SF</span> SupportFlow</div><div class="login-copy"><h1>Soporte que mantiene<br>todo en marcha.</h1><p>Gestiona las solicitudes tecnológicas de tu institución en un solo lugar.</p></div><div class="login-foot">Gestión de soporte institucional</div></div>
@@ -18,5 +18,5 @@
 </div>
 <dialog id="editor"><form id="ticket-form"><div class="dialog-head"><h2>Nueva solicitud</h2><button type="button" class="close" data-close="editor" aria-label="Cerrar">×</button></div><label>Asunto<input name="title" maxlength="120" required placeholder="Ej. Equipo sin conexión a internet"></label><label>Descripción<textarea name="description" maxlength="1000" required rows="4" placeholder="Describe qué sucede"></textarea></label><div class="fields"><label>Categoría<select name="category"><option>Hardware</option><option>Software</option><option>Redes</option><option>Cuentas y accesos</option><option>Otros</option></select></label><label>Prioridad<select name="priority"><option>Baja</option><option selected>Media</option><option>Alta</option><option>Crítica</option></select></label></div><label>Ubicación<input name="location" maxlength="100" required placeholder="Ej. Sala de sistemas"></label><p id="create-error" class="error" role="alert"></p><div class="dialog-actions"><button class="secondary" type="button" data-close="editor">Cancelar</button><button class="primary" type="submit">Registrar solicitud</button></div></form></dialog>
 <dialog id="detail"><div id="detail-content"></div></dialog>
-<script src="/app.js" defer></script>
+<script type="module" src="/app.js"></script>
 </body></html>
