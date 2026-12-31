@@ -1,6 +1,6 @@
 # SupportFlow – Sistema de Gestión de Soporte Técnico
 
-**Versión 2.0.0 (en desarrollo) – Proyecto ACA de Calidad de Software**
+**Versión 2.0.0 – Proyecto ACA de Calidad de Software**
 
 ## Descripción
 
@@ -8,7 +8,7 @@ SupportFlow es un sistema multiplataforma diseñado para registrar, gestionar y 
 
 El proyecto parte del código base de TechDesk y se adapta para la evaluación y aplicación de buenas prácticas de calidad de software, seguridad, pruebas y trabajo colaborativo.
 
-La versión 2 incorpora un backend desarrollado en Python con FastAPI, una aplicación web funcional, una aplicación de escritorio y una base de datos SQLite. La aplicación móvil se encuentra pendiente de desarrollo.
+La versión 2 incorpora un backend desarrollado en Python con FastAPI, una aplicación web, una aplicación de escritorio, una aplicación móvil para Android y una base de datos SQLite.
 
 La versión anterior, desarrollada con Node.js, se conserva en el tag `v1.0.0`.
 
@@ -22,14 +22,15 @@ La versión anterior, desarrollada con Node.js, se conserva en el tag `v1.0.0`.
 | Base de datos | SQLite |
 | Comunicación | API REST y JSON |
 | Aplicación de escritorio | Java 21 y Swing |
-| Aplicación móvil | Android (pendiente) |
+| Aplicación móvil | Kotlin y Jetpack Compose (Android 8.0 o superior) |
 | Gestión de dependencias | uv |
 | Pruebas automatizadas | Pytest y pytest-cov |
 | Análisis de código | Ruff |
 | Control de versiones | Git |
 | Repositorio | GitHub |
 | Contenedores | Docker |
-| Entorno de desarrollo | Visual Studio Code |
+| Integración continua | GitHub Actions |
+| Entorno de desarrollo | Visual Studio Code y Android Studio |
 | Arquitectura | Cliente-servidor de tres capas |
 
 ## Requisitos
@@ -41,6 +42,7 @@ La versión anterior, desarrollada con Node.js, se conserva en el tag `v1.0.0`.
 - Visual Studio Code o un editor de código.
 - Un navegador web actualizado.
 - Docker Desktop (para la ejecución mediante contenedores).
+- Android Studio (solo para compilar la aplicación móvil).
 
 SQLite no requiere configurar un servidor de base de datos externo.
 
@@ -54,7 +56,29 @@ cd SupportFlow
 git switch develop
 ```
 
-## Ejecutar la aplicación web
+## Descargar los ejecutables
+
+La página de [Releases](https://github.com/SupportFlow-CUN/SupportFlow/releases) contiene los tres archivos:
+
+| Archivo | Uso |
+| --- | --- |
+| `SupportFlow-Windows.zip` | Descomprimir y abrir `SupportFlow.exe`. Incluye Java |
+| `SupportFlowDesktop.jar` | `java -jar SupportFlowDesktop.jar`. Requiere Java 21 |
+| `SupportFlow-Android.apk` | Instalar en un emulador o celular con Android 8.0 o superior |
+
+Las aplicaciones de escritorio y móvil necesitan el servidor activo.
+
+## Ejecutar el servidor y la aplicación web
+
+La forma más sencilla es con Docker Desktop, desde la carpeta principal del proyecto:
+
+```bash
+docker compose up -d --build --wait
+```
+
+Abrir http://localhost:3000. Para detenerla, ejecutar `docker compose down`, que conserva los datos.
+
+### Sin Docker
 
 Desde la carpeta principal del proyecto:
 
@@ -86,6 +110,17 @@ http://127.0.0.1:3000
 
 Las instrucciones adicionales de compilación se encuentran en [desktop/README.md](desktop/README.md).
 
+## Ejecutar la aplicación móvil
+
+Con el servidor activo, abrir la carpeta `mobile` en Android Studio y pulsar **Run**, o instalar el APK.
+
+| Dispositivo | Dirección del servidor |
+| --- | --- |
+| Emulador | `http://10.0.2.2:3000` (predeterminada) |
+| Celular por USB | `http://localhost:3000`, después de ejecutar `adb reverse tcp:3000 tcp:3000` |
+
+Las instrucciones adicionales se encuentran en [mobile/README.md](mobile/README.md).
+
 ## Usuarios de demostración
 
 | Rol | Correo | Contraseña |
@@ -110,13 +145,14 @@ Cada integrante tendrá su propia base de datos local de demostración. El archi
 - Gestión de estados.
 - Registro de notas e historial de seguimiento.
 - Indicadores de solicitudes.
-- Integración entre la aplicación web y de escritorio.
+- Bloqueo temporal después de cinco intentos fallidos de inicio de sesión.
+- Integración entre las aplicaciones web, de escritorio y móvil.
 
 ## Arquitectura del sistema
 
 El sistema utiliza una arquitectura cliente-servidor de tres capas:
 
-- Presentación: aplicación web, aplicación de escritorio y futura aplicación móvil.
+- Presentación: aplicación web, aplicación de escritorio y aplicación móvil.
 - Lógica de negocio: backend Python con FastAPI y API REST.
 - Persistencia: base de datos SQLite.
 
@@ -136,9 +172,10 @@ Los clientes se comunican con la API REST para consultar y gestionar la informac
 - `backend/uv.lock`: archivo de bloqueo de dependencias.
 - `database/schema.sql`: estructura de tablas y relaciones.
 - `desktop/`: código fuente y cliente Java.
-- `docs/`: documentación del proyecto.
+- `mobile/`: código fuente y pruebas de la aplicación Android.
+- `docs/`: diagramas UML, informes ISO, pruebas y métricas.
 - `data/`: almacenamiento local de la base de datos.
-- `.github/`: configuración de integración continua.
+- `.github/`: integración continua y publicación de los ejecutables.
 - `.gitignore`: exclusión de archivos locales y temporales.
 
 ## API principal
@@ -172,11 +209,27 @@ Las pruebas utilizan bases de datos SQLite temporales e independientes para evit
 
 La cobertura mínima requerida para el backend es del 80 %.
 
+Las pruebas de la aplicación móvil se ejecutan desde `mobile`; las instrumentadas requieren un emulador abierto:
+
+```bash
+./gradlew testDebugUnitTest
+./gradlew connectedDebugAndroidTest
+```
+
 La validación funcional contempla los tres roles de usuario en las aplicaciones web y de escritorio, así como la sincronización de solicitudes mediante FastAPI.
 
 Las instrucciones de la prueba automatizada del cliente Java se encuentran en [desktop/README.md](desktop/README.md).
 
-Los resultados, hallazgos e indicadores serán documentados durante las actividades de evaluación de calidad.
+## Documentación de calidad
+
+| Documento | Contenido |
+| --- | --- |
+| [Diagramas UML](docs/uml/README.md) | Casos de uso, clases, componentes, secuencia y despliegue |
+| [Código limpio e ISO 25010](docs/iso/informe-codigo-limpio-iso25010.md) | Evaluación de los cuatro componentes |
+| [ISO 9001](docs/iso/iso-9001.md) | Gestión de la calidad en el proceso |
+| [ISO 27001](docs/iso/iso-27001.md) | Riesgos y controles de seguridad |
+| [ISO 29119](docs/pruebas/plan-pruebas-supportflow.md) | Plan, casos, defectos y resultados de pruebas |
+| [Métricas de la v1](docs/metricas/v1-pruebas.txt) | Pruebas y cobertura del caso base |
 
 ## Trabajo colaborativo
 
@@ -233,9 +286,9 @@ uv run --directory backend pytest --cov=app --cov-fail-under=80
 
 ## Seguridad
 
-El sistema se encuentra en una etapa de desarrollo académico. No se deben utilizar datos personales ni credenciales reales.
+El sistema tiene fines académicos. No se deben utilizar datos personales ni credenciales reales.
 
-No publicar el servidor directamente en Internet sin implementar HTTPS, protección contra intentos repetidos de acceso, gestión segura de contraseñas y controles adicionales.
+No publicar el servidor directamente en Internet sin implementar HTTPS, retirar las cuentas de demostración y resolver los pendientes descritos en el [informe ISO 27001](docs/iso/iso-27001.md).
 
 ## Estado del proyecto
 
@@ -245,12 +298,12 @@ No publicar el servidor directamente en Internet sin implementar HTTPS, protecci
 - [x] Aplicación de escritorio.
 - [x] Control de versiones Git.
 - [x] Repositorio GitHub.
-- [ ] Aplicación móvil.
-- [ ] Evaluación de código limpio.
-- [ ] Evaluación de normas ISO.
-- [ ] Ejución y documentación de pruebas.
+- [x] Aplicación móvil.
+- [x] Evaluación de código limpio.
+- [x] Evaluación de normas ISO.
+- [x] Ejecución y documentación de pruebas.
 - [ ] Reporte de métricas.
-- [ ] Diagramas UML.
+- [x] Diagramas UML.
 - [ ] Informe final y video de sustentación.
 
 ## Repositorio

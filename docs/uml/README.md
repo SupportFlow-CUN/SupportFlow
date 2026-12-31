@@ -1,6 +1,6 @@
 # Diagramas UML de SupportFlow v2 (issue #13)
 
-Basados en el código de `develop` (commit `9981443`). Las fuentes `.puml` permiten regenerar cada imagen con PlantUML.
+Basados en el código de `develop` (commit `9981443`); el de componentes se actualizó con los módulos web de la #15 (commit `1b35014`). Las fuentes `.puml` permiten regenerar cada imagen con PlantUML.
 
 ## Casos de uso
 Qué puede hacer cada rol.
@@ -27,6 +27,6 @@ Ejecución local con Docker. En el emulador Android, `10.0.2.2` apunta al comput
 
 ![Despliegue](05-despliegue.png)
 
-**Pendiente:** revisar los diagramas cuando se integren los cambios móviles (#10 y #12).
+**Actualización 31/12:** el diagrama de componentes muestra la web separada en módulos. La app móvil conserva la misma estructura: pantallas, ViewModels y ApiClient.
 
 **Uso de IA:** diagramas elaborados con apoyo de Claude (Anthropic) a partir del código del proyecto.
