@@ -94,13 +94,13 @@ def test_ticket_validation_messages(client, login):
         ("title", "  ", "Título es obligatorio (máximo 120 caracteres)."),
         ("title", "a" * 121, "Título es obligatorio (máximo 120 caracteres)."),
         ("title", "😀" * 61, "Título es obligatorio (máximo 120 caracteres)."),
-        ("description", 1, "Descripción es obligatorio (máximo 1000 caracteres)."),
-        ("description", "a" * 1001, "Descripción es obligatorio (máximo 1000 caracteres)."),
-        ("category", "Inválida", "Categoría no válido."),
-        ("category", [], "Categoría no válido."),
-        ("location", "", "Ubicación es obligatorio (máximo 100 caracteres)."),
-        ("location", "a" * 101, "Ubicación es obligatorio (máximo 100 caracteres)."),
-        ("priority", "Urgente", "Prioridad no válido."),
+        ("description", 1, "Descripción es obligatoria (máximo 1000 caracteres)."),
+        ("description", "a" * 1001, "Descripción es obligatoria (máximo 1000 caracteres)."),
+        ("category", "Inválida", "Categoría no válida."),
+        ("category", [], "Categoría no válida."),
+        ("location", "", "Ubicación es obligatoria (máximo 100 caracteres)."),
+        ("location", "a" * 101, "Ubicación es obligatoria (máximo 100 caracteres)."),
+        ("priority", "Urgente", "Prioridad no válida."),
     ]
     for field, value, expected in cases:
         response = client.post(

@@ -158,20 +158,30 @@ def test_technician_can_manage_own_or_unassigned_but_not_others(client, login):
     )
 
 
-def test_closed_ticket_restricts_management_but_accepts_note_as_v1(client, login):
+def test_closed_ticket_rejects_changes_and_notes(client, login):
     admin = _admin(login)
     path = _create(client, admin)
     assert client.patch(path, headers=admin, json={"status": "Cerrada"}).status_code == 200
-    for data in ({"priority": "Alta"}, {"technician_id": 2}):
+    before = client.get(path, headers=admin).json()
+    for data in ({"priority": "Alta"}, {"technician_id": 2}, {"note": "Confirmado"}):
         _error(
             client.patch(path, headers=admin, json=data),
             400, "Una solicitud cerrada no se modifica.",
         )
-    assert client.patch(path, headers=admin, json={"note": "Confirmado"}).status_code == 200
-    history = client.get(path, headers=admin).json()["history"]
-    assert history[0]["event"] == "Nota: Confirmado"
-    assert client.patch(path, headers=admin, json={"note": ""}).status_code == 200
-    assert client.get(path, headers=admin).json()["history"] == history
+    # Una nota vacía o con solo espacios no es un cambio.
+    for note in ("", "   "):
+        assert client.patch(path, headers=admin, json={"note": note}).status_code == 200
+    assert client.get(path, headers=admin).json() == before
+
+
+def test_blank_note_does_not_block_other_changes(client, login):
+    admin = _admin(login)
+    path = _create(client, admin)
+    data = {"priority": "Alta", "note": "   "}
+    assert client.patch(path, headers=admin, json=data).status_code == 200
+    detail = client.get(path, headers=admin).json()
+    assert detail["ticket"]["priority"] == "Alta"
+    assert not any(item["event"].startswith("Nota") for item in detail["history"])
 
 
 def test_update_validation_errors_leave_ticket_and_history_unchanged(client, login):
@@ -181,8 +191,8 @@ def test_update_validation_errors_leave_ticket_and_history_unchanged(client, log
     cases = [
         ({"status": None}, "Estado no válido."),
         ({"status": "Pendiente"}, "Estado no válido."),
-        ({"priority": None}, "Prioridad no válido."),
-        ({"priority": "Urgente"}, "Prioridad no válido."),
+        ({"priority": None}, "Prioridad no válida."),
+        ({"priority": "Urgente"}, "Prioridad no válida."),
         ({"technician_id": 1}, "Técnico no válido."),
         ({"technician_id": 3}, "Técnico no válido."),
         ({"technician_id": 999}, "Técnico no válido."),
@@ -190,10 +200,9 @@ def test_update_validation_errors_leave_ticket_and_history_unchanged(client, log
         ({"technician_id": "2"}, "Técnico no válido."),
         ({"technician_id": 2.5}, "Técnico no válido."),
         ({"technician_id": 2**64}, "Técnico no válido."),
-        ({"note": None}, "Nota es obligatorio (máximo 500 caracteres)."),
-        ({"note": "  "}, "Nota es obligatorio (máximo 500 caracteres)."),
-        ({"note": "a" * 501}, "Nota es obligatorio (máximo 500 caracteres)."),
-        ({"note": "😀" * 251}, "Nota es obligatorio (máximo 500 caracteres)."),
+        ({"note": None}, "Nota es obligatoria (máximo 500 caracteres)."),
+        ({"note": "a" * 501}, "Nota es obligatoria (máximo 500 caracteres)."),
+        ({"note": "😀" * 251}, "Nota es obligatoria (máximo 500 caracteres)."),
     ]
     for data, message in cases:
         _error(client.patch(path, headers=admin, json=data), 400, message)
