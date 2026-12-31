@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import co.supportflow.mobile.ui.HomeScreen
 import co.supportflow.mobile.ui.LoginScreen
 import co.supportflow.mobile.ui.SessionViewModel
+import co.supportflow.mobile.ui.TicketDetailScreen
+import co.supportflow.mobile.ui.TicketDetailViewModel
 import co.supportflow.mobile.ui.TicketFormScreen
 import co.supportflow.mobile.ui.TicketFormViewModel
+import co.supportflow.mobile.ui.TicketListViewModel
 import co.supportflow.mobile.ui.theme.HeaderTop
 import co.supportflow.mobile.ui.theme.SupportFlowTheme
 
@@ -31,6 +35,8 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: SessionViewModel by viewModels()
     private val ticketFormViewModel: TicketFormViewModel by viewModels()
+    private val ticketListViewModel: TicketListViewModel by viewModels()
+    private val ticketDetailViewModel: TicketDetailViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,11 +89,35 @@ class MainActivity : ComponentActivity() {
                             },
                             modifier = contentModifier,
                         )
+                    } else if (ticketDetailViewModel.selectedId != null) {
+                        TicketDetailScreen(
+                            state = ticketDetailViewModel.state,
+                            onBack = ticketDetailViewModel::close,
+                            onRefresh = {
+                                ticketDetailViewModel.refresh(viewModel.serverUrl, session.token)
+                            },
+                            modifier = contentModifier,
+                        )
                     } else {
+                        // Al iniciar sesión o regresar del formulario, consulta los datos actuales.
+                        LaunchedEffect(viewModel.serverUrl, session.token) {
+                            ticketListViewModel.load(viewModel.serverUrl, session.token)
+                        }
                         HomeScreen(
                             user = session.user,
-                            onLogout = viewModel::logout,
+                            state = ticketListViewModel.state,
+                            onRefresh = {
+                                ticketListViewModel.load(viewModel.serverUrl, session.token)
+                            },
+                            onLogout = {
+                                ticketListViewModel.clear()
+                                ticketDetailViewModel.close()
+                                viewModel.logout()
+                            },
                             onCreateTicket = ticketFormViewModel::open,
+                            onOpenTicket = { id ->
+                                ticketDetailViewModel.open(id, viewModel.serverUrl, session.token)
+                            },
                             modifier = contentModifier,
                         )
                     }
