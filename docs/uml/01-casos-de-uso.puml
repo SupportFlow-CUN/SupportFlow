@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+left to right direction
+actor "Usuario\nautenticado" as U
+actor "Solicitante" as S
+actor "Técnico" as T
+actor "Administrador" as A
+S -up-|> U
+T -up-|> U
+A -up-|> U
+rectangle SupportFlow {
+  usecase "Iniciar sesión" as L
+  usecase "Cerrar sesión" as O
+  usecase "Registrar solicitud" as R
+  usecase "Consultar solicitudes" as C
+  usecase "Ver detalle e historial" as D
+  usecase "Cambiar estado y prioridad" as E
+  usecase "Agregar nota de seguimiento" as N
+  usecase "Asignarse una solicitud" as AS
+  usecase "Asignar técnico" as AT
+}
+U --> L
+U --> O
+U --> R
+U --> C
+U --> D
+T --> E
+T --> N
+T --> AS
+A --> E
+A --> N
+A --> AT
+note bottom of C
+  El solicitante solo ve las suyas.
+  Técnico y administrador ven todas.
+end note
+note bottom of E
+  El técnico solo gestiona las suyas
+  o las que no tienen asignación.
+end note
+@enduml
