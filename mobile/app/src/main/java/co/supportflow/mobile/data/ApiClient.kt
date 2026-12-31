@@ -63,6 +63,24 @@ class ApiClient(private val serverUrl: String, private val token: String? = null
         }
     }
 
+    suspend fun listTickets(): List<Ticket> {
+        val response = request("GET", "/api/tickets")
+        return try {
+            TicketJson.list(response)
+        } catch (_: JSONException) {
+            throw ApiException("No se pudo interpretar el listado de solicitudes.")
+        }
+    }
+
+    suspend fun getTicket(id: Long): TicketDetail {
+        val response = request("GET", "/api/tickets/$id")
+        return try {
+            TicketJson.detail(response)
+        } catch (_: JSONException) {
+            throw ApiException("No se pudo interpretar el detalle de la solicitud.")
+        }
+    }
+
     suspend fun logout() {
         request("POST", "/api/logout")
     }

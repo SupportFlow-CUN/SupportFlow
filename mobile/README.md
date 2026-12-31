@@ -28,3 +28,47 @@ Desde `mobile`, en Git Bash:
 ```
 
 El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Listado y detalle de solicitudes (Issue #10)
+
+- Consulta de solicitudes reales mediante la API REST.
+- Listado de solicitudes en HomeScreen.kt.
+- Actualización manual del listado.
+- Estados de carga, error y lista vacía.
+- Consulta del detalle y del historial de actividad.
+- Manejo de errores de conexión y opción de reintentar.
+- Sincronización de datos entre la aplicación móvil y web.
+
+### Endpoints utilizados
+
+- GET /api/tickets
+- GET /api/tickets/{id}
+
+### Validación automatizada
+
+Desde la carpeta mobile:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+./gradlew connectedDebugAndroidTest
+```
+
+Resultados obtenidos el 30 de diciembre de 2026:
+
+| Tipo de prueba | Ejecutadas | Aprobadas | Fallos |
+|---|---:|---:|---:|
+| Unitarias | 10 | 10 | 0 |
+| Instrumentadas | 15 | 15 | 0 |
+| Total | 25 | 25 | 0 |
+
+Las pruebas instrumentadas se ejecutaron en el emulador SupportFlow-Test con Android 15.
+
+### Validación funcional
+
+- Inicio de sesión y consulta de lista vacía.
+- Creación y visualización de solicitudes.
+- Consulta del detalle e historial.
+- Sincronización entre web y móvil.
+- Simulación de interrupción del servidor y recuperación del servicio sin pérdida de solicitudes.
+
+La modificación del estado y el registro de notas desde la aplicación móvil corresponden al Issue #12.
