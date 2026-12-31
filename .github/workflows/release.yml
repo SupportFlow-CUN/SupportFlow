@@ -16,7 +16,10 @@ jobs:
   draft:
     runs-on: ubuntu-latest
     steps:
-      - run: gh release create "$TAG" --draft --verify-tag --title "SupportFlow $TAG" --generate-notes
+      # Un tag con sufijo, como v2.0.0-rc.1, se publica como versión de prueba.
+      - run: |
+          if [[ "$TAG" == *-* ]]; then PRERELEASE=true; else PRERELEASE=false; fi
+          gh release create "$TAG" --draft --verify-tag --title "SupportFlow $TAG" --generate-notes --prerelease="$PRERELEASE"
 
   desktop:
     needs: draft
@@ -37,7 +40,8 @@ jobs:
           jar --create --file out/jar/SupportFlowDesktop.jar --main-class techdesk.TechDeskDesktop -C out/classes .
       - name: Crear el EXE con Java incluido
         run: |
-          jpackage --type app-image --name SupportFlow --app-version "${TAG#v}" --input out/jar --main-jar SupportFlowDesktop.jar --dest out
+          VERSION="${TAG#v}"
+          jpackage --type app-image --name SupportFlow --app-version "${VERSION%%-*}" --input out/jar --main-jar SupportFlowDesktop.jar --dest out
           cd out && 7z a SupportFlow-Windows.zip SupportFlow
       - run: gh release upload "$TAG" out/jar/SupportFlowDesktop.jar out/SupportFlow-Windows.zip
 
