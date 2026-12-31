@@ -24,7 +24,7 @@ Siguen abiertos los issues #5, #8, #16, #18, #19 y #41. Los defectos y el issue 
 |---|---|---|---|
 | Integración continua | 1 | 1 | Configuración vacía del CI |
 | Revisión de código | 6 | 6 | Cuatro del PR #24, uno del PR #27 y uno del PR #45 |
-| Pruebas de sistema | 6 | 6 | DF-01 a DF-06; el DF-06 se corrige en el PR #46 |
+| Pruebas de sistema | 6 | 6 | DF-01 a DF-06; el DF-06 se corrigió y verificó en la rama del PR #46, pendiente de integrar al corte |
 | **Total** | **13** | **13** | |
 
 El 54 % de los hallazgos se detectó antes de las pruebas de sistema.
@@ -38,7 +38,7 @@ El 54 % de los hallazgos se detectó antes de las pruebas de sistema.
 | Cobertura de líneas o sentencias del backend | 96,95 % | 98,7 % |
 | Ramas cubiertas por completo | 75,65 % | 90 % |
 | Casos manuales aprobados en la primera ejecución | Sin registro | 21 de 26 (81 %) |
-| Casos manuales aprobados después del retest | Sin registro | 26 de 26 (100 %) |
+| Casos manuales aprobados después del retest (PR #48) | Sin registro | 26 de 26 (100 %) |
 
 Las coberturas orientan la comparación, pero no son equivalentes: usan lenguajes y herramientas distintos. La cobertura móvil no se midió. El CI ejecuta las pruebas unitarias del móvil; las instrumentadas se ejecutan en un emulador.
 
@@ -79,7 +79,7 @@ Radon clasifica todos los archivos del backend en el nivel A, el más alto (más
 | Versión probada | Defectos | Líneas de código | Densidad |
 |---|---|---|---|
 | Commit `39146ad`: backend, web y escritorio | 6 encontrados | 794 | 7,6 por cada 1.000 líneas |
-| Versión actual: mismos componentes | 0 conocidos sin corregir | 1.277 | 0 |
+| Versión actual con el PR #46: mismos componentes | 0 conocidos sin corregir | 1.277 | 0 |
 
 Las líneas excluyen comentarios, espacios en blanco, HTML y CSS. La v1 no tiene densidad porque no se le aplicó el mismo plan de pruebas. El móvil no se incluye porque no forma parte de los casos manuales.
 
