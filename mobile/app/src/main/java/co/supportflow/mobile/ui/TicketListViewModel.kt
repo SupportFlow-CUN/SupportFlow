@@ -24,13 +24,17 @@ class TicketListViewModel : ViewModel() {
 
     private var loadJob: Job? = null
 
-    fun load(serverUrl: String, token: String) {
+    fun load(serverUrl: String, token: String, onSessionExpired: (String) -> Unit) {
         loadJob?.cancel()
         state = TicketListState.Loading
         loadJob = viewModelScope.launch {
             state = try {
                 TicketListState.Content(ApiClient(serverUrl, token).listTickets())
             } catch (exception: ApiException) {
+                if (exception.isUnauthorized) {
+                    onSessionExpired(token)
+                    return@launch
+                }
                 TicketListState.Error(exception.message ?: "No se pudo cargar el listado.")
             }
         }

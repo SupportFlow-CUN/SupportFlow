@@ -13,7 +13,10 @@ data class User(val id: Int, val name: String, val email: String, val role: Stri
 data class Session(val token: String, val user: User)
 
 /** Error con un mensaje listo para mostrar al usuario. */
-class ApiException(message: String) : Exception(message)
+class ApiException(message: String, val statusCode: Int? = null) : Exception(message) {
+    val isUnauthorized: Boolean
+        get() = statusCode == 401
+}
 
 class ApiClient(private val serverUrl: String, private val token: String? = null) {
 
@@ -123,10 +126,11 @@ class ApiClient(private val serverUrl: String, private val token: String? = null
                 connection.outputStream.use { it.write(body.toString().toByteArray()) }
             }
 
-            val isSuccess = connection.responseCode in 200..299
+            val statusCode = connection.responseCode
+            val isSuccess = statusCode in 200..299
             val stream = if (isSuccess) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (!isSuccess) throw ApiException(errorMessage(text))
+            if (!isSuccess) throw ApiException(errorMessage(text), statusCode)
             return text
         } finally {
             connection.disconnect()

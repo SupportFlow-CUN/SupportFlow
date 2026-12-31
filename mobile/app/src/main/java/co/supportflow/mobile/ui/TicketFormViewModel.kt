@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import co.supportflow.mobile.data.ApiClient
 import co.supportflow.mobile.data.ApiException
 import co.supportflow.mobile.data.TicketDraft
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class TicketFormViewModel : ViewModel() {
@@ -30,6 +31,8 @@ class TicketFormViewModel : ViewModel() {
     var createdId by mutableStateOf<Long?>(null)
         private set
 
+    private var submitJob: Job? = null
+
     fun open() {
         if (isSubmitting) return
         reset()
@@ -38,6 +41,14 @@ class TicketFormViewModel : ViewModel() {
 
     fun close() {
         if (isSubmitting) return
+        clear()
+    }
+
+    /** Cancela cualquier envío y descarta el formulario al finalizar la sesión. */
+    fun clear() {
+        submitJob?.cancel()
+        submitJob = null
+        isSubmitting = false
         isOpen = false
         reset()
     }
@@ -58,7 +69,7 @@ class TicketFormViewModel : ViewModel() {
         error = null
     }
 
-    fun submit(serverUrl: String, token: String) {
+    fun submit(serverUrl: String, token: String, onSessionExpired: (String) -> Unit) {
         if (!isOpen || isSubmitting || createdId != null) return
 
         val ticket = draft.normalized()
@@ -69,11 +80,15 @@ class TicketFormViewModel : ViewModel() {
 
         isSubmitting = true
 
-        viewModelScope.launch {
+        submitJob = viewModelScope.launch {
             try {
                 createdId = ApiClient(serverUrl, token)
                     .createTicket(ticket)
             } catch (exception: ApiException) {
+                if (exception.isUnauthorized) {
+                    onSessionExpired(token)
+                    return@launch
+                }
                 error = exception.message
             } finally {
                 isSubmitting = false

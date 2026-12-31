@@ -38,6 +38,18 @@ class MainActivity : ComponentActivity() {
     private val ticketListViewModel: TicketListViewModel by viewModels()
     private val ticketDetailViewModel: TicketDetailViewModel by viewModels()
 
+    private fun clearTicketState() {
+        ticketListViewModel.clear()
+        ticketFormViewModel.clear()
+        ticketDetailViewModel.clear()
+    }
+
+    private fun onSessionExpired(token: String) {
+        if (viewModel.expireSession(token)) {
+            clearTicketState()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -85,6 +97,7 @@ class MainActivity : ComponentActivity() {
                                 ticketFormViewModel.submit(
                                     viewModel.serverUrl,
                                     session.token,
+                                    ::onSessionExpired,
                                 )
                             },
                             modifier = contentModifier,
@@ -94,35 +107,34 @@ class MainActivity : ComponentActivity() {
                             state = ticketDetailViewModel.state,
                             onBack = ticketDetailViewModel::close,
                             onRefresh = {
-                                ticketDetailViewModel.refresh(viewModel.serverUrl, session.token)
+                                ticketDetailViewModel.refresh(viewModel.serverUrl, session.token, ::onSessionExpired)
                             },
                             modifier = contentModifier,
                             user = session.user,
                             management = ticketDetailViewModel.management,
                             onDraftChange = ticketDetailViewModel::updateDraft,
                             onSave = {
-                                ticketDetailViewModel.save(session.user, viewModel.serverUrl, session.token)
+                                ticketDetailViewModel.save(session.user, viewModel.serverUrl, session.token, ::onSessionExpired)
                             },
                         )
                     } else {
                         // Al iniciar sesión o regresar del formulario, consulta los datos actuales.
                         LaunchedEffect(viewModel.serverUrl, session.token) {
-                            ticketListViewModel.load(viewModel.serverUrl, session.token)
+                            ticketListViewModel.load(viewModel.serverUrl, session.token, ::onSessionExpired)
                         }
                         HomeScreen(
                             user = session.user,
                             state = ticketListViewModel.state,
                             onRefresh = {
-                                ticketListViewModel.load(viewModel.serverUrl, session.token)
+                                ticketListViewModel.load(viewModel.serverUrl, session.token, ::onSessionExpired)
                             },
                             onLogout = {
-                                ticketListViewModel.clear()
-                                ticketDetailViewModel.close()
+                                clearTicketState()
                                 viewModel.logout()
                             },
                             onCreateTicket = ticketFormViewModel::open,
                             onOpenTicket = { id ->
-                                ticketDetailViewModel.open(id, viewModel.serverUrl, session.token)
+                                ticketDetailViewModel.open(id, viewModel.serverUrl, session.token, ::onSessionExpired)
                             },
                             modifier = contentModifier,
                         )

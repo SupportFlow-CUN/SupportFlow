@@ -100,3 +100,20 @@ Fecha: 30 de diciembre de 2026.
 Se verificaron funcionalmente los permisos del solicitante,
 técnico y administrador, los cambios de estado y el registro
 de notas en el historial mediante el emulador Android.
+
+### Mejora adicional: manejo de sesión vencida (HTTP 401)
+
+- Redirección automática al inicio de sesión.
+- Mensaje informativo de sesión vencida.
+- Limpieza de datos de la sesión anterior.
+- Diferenciación entre errores 401, 403 y de conexión.
+- Validación mediante reinicio del backend y emulador Android.
+- Incorporación de 3 pruebas unitarias y 6 instrumentadas.
+
+Resultados de validación después de incorporar la mejora:
+
+| Tipo de prueba | Aprobadas | Fallos | Éxito |
+|---|---:|---:|---:|
+| Unitarias | 22 | 0 | 100% |
+| Instrumentadas | 33 | 0 | 100% |
+| Total | 55 | 0 | 100% |
