@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+node "Computador con Windows" {
+  node "Navegador web" as N
+  node "Java 21" as J {
+    artifact "SupportFlowDesktop.jar" as JAR
+  }
+  node "Emulador Android" as E {
+    artifact "APK SupportFlow" as APK
+  }
+  node "Docker Desktop (WSL 2)" {
+    node "Contenedor app\npython:3.12-slim" as C {
+      artifact "Uvicorn + FastAPI\n(puerto 8000)" as F
+      artifact "Archivos web" as WB
+    }
+    database "Volumen app_data\nsupportflow.sqlite" as V
+  }
+}
+N --> C : http://localhost:3000
+JAR --> C : http://localhost:3000
+APK --> C : http://10.0.2.2:3000
+F --> V : lee y escribe
+@enduml

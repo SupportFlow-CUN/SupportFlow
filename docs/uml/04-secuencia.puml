@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+actor Usuario as U
+participant "Web\nticket-form.js" as W
+participant "Router\ntickets" as R
+participant "SessionStore" as S
+participant "TicketService" as V
+participant "TicketRepository" as P
+database SQLite as D
+U -> W : Registrar solicitud
+W -> R : POST /api/tickets (token, datos)
+R -> S : find_user(token)
+alt sesión inválida o vencida
+  S --> R : None
+  R --> W : 401 Inicia sesión para continuar
+else sesión válida
+  S --> R : usuario
+  R -> V : create(usuario, datos)
+  alt datos inválidos
+    V --> R : error de validación
+    R --> W : 400 mensaje
+  else datos válidos
+    V -> P : create(datos, usuario.id)
+    P -> D : INSERT tickets
+    P -> D : INSERT ticket_history
+    P -> D : SELECT solicitud creada
+    D --> P : solicitud
+    P --> V : solicitud
+    V --> R : solicitud
+    R --> W : 201 solicitud
+    W --> U : "Solicitud TD-XXXX registrada"
+  end
+end
+@enduml

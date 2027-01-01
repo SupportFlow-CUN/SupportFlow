@@ -9,3 +9,18 @@ desktop/dist/TechDeskDesktop.jar
 .env
 .env.*
 !.env.example
+
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Ignore JetBrains IDE files
+.idea/
+# Ignore Visual Studio Code files
+.vscode/
+
+# Ignore macOS files
+*.DS_Store      

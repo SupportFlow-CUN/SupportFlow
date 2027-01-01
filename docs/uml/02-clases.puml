@@ -1,0 +1,77 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+hide empty members
+package "services" {
+ class AuthService {
+   +login(email, password) : LoginResponse
+ }
+ class TicketService {
+  +list_tickets(user)
+  +detail(user, ticket_id)
+  +create(user, data)
+  +update(user, ticket_id, data)
+  +list_technicians(user)
+ }
+ class SessionStore {
+   +create(user) : str
+   +find_user(token)
+   +remove(token)
+ }
+ class LoginLimiter {
+   +register_attempt(email)
+   +reset(email)
+ }
+}
+package "repositories" {
+ class UserRepository {
+   +find_by_email(email)
+ }
+ class TicketRepository {
+  +list_tickets(requester_id)
+  +find(ticket_id)
+  +history(ticket_id)
+  +create(data, requester_id)
+  +update(...)
+  +list_technicians()
+ }
+}
+package "Datos (tablas)" {
+ class Usuario <<users>> {
+   id
+   name
+   email
+   password_hash
+   role
+ }
+ class Solicitud <<tickets>> {
+   id
+   title
+   description
+   category
+   location
+   priority
+   status
+   created_at
+   updated_at
+ }
+ class Historial <<ticket_history>> {
+   id
+   event
+   created_at
+ }
+}
+AuthService --> UserRepository
+AuthService --> SessionStore
+AuthService --> LoginLimiter
+TicketService --> TicketRepository
+UserRepository ..> Usuario
+TicketRepository ..> Solicitud
+TicketRepository ..> Historial
+Usuario "1" -- "0..*" Solicitud : solicitante
+Usuario "0..1" -- "0..*" Solicitud : técnico
+Solicitud "1" *-- "1..*" Historial
+Usuario "1" -- "0..*" Historial : actor
+@enduml
