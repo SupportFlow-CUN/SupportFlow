@@ -4,7 +4,7 @@ skinparam dpi 150
 skinparam defaultFontName Arial
 skinparam backgroundColor white
 actor Usuario as U
-participant "Web\napp.js" as W
+participant "Web\nticket-form.js" as W
 participant "Router\ntickets" as R
 participant "SessionStore" as S
 participant "TicketService" as V
