@@ -6,8 +6,8 @@ Issue: #5 · Responsable de pruebas: Brayan David Jiménez · Fecha límite: 1 d
 
 **Objetivo.** Verificar que SupportFlow v2 cumple sus funciones de autenticación, registro, permisos, gestión y consulta de solicitudes, y registrar los defectos encontrados.
 
-**Alcance.** Aplicación web, API REST, aplicación de escritorio y base de datos.
-**Fuera de alcance por ahora.** Aplicación móvil (en desarrollo) y pruebas de carga.
+**Alcance.** Aplicación web, API REST, aplicación de escritorio, aplicación móvil y base de datos.
+**Fuera de alcance.** Pruebas de carga.
 
 **Estrategia.**
 
@@ -24,6 +24,7 @@ Issue: #5 · Responsable de pruebas: Brayan David Jiménez · Fecha límite: 1 d
 - Web y API: `docker compose up -d --build --wait` y abrir http://localhost:3000
 - Casos de API: http://localhost:3000/docs (ejecutar el login, copiar el token y pegarlo en **Authorize**)
 - Escritorio (en Git Bash): `mkdir -p desktop/build && javac -encoding UTF-8 -d desktop/build desktop/src/techdesk/*.java && java -cp desktop/build techdesk.TechDeskDesktop`
+- Móvil: `SupportFlow-Android.apk` del Release, instalado en un emulador; el servidor es `http://10.0.2.2:3000`.
 - Base de datos: copia de `/app/data/supportflow.sqlite` del contenedor, abierta en DB Browser.
 - Usuarios: cuentas de demostración del README (administrador, técnico, docente).
 
@@ -32,7 +33,7 @@ Issue: #5 · Responsable de pruebas: Brayan David Jiménez · Fecha límite: 1 d
 
 **Riesgos.** Poco tiempo (se ejecutan primero los casos de prioridad alta); cambios en `develop` durante la ejecución (anotar el commit).
 
-**Cronograma.** 29/12: diseño · 29 y 30/12: ejecución e informe · 30 y 31/12: retest de defectos.
+**Cronograma.** 29/12: diseño · 29 y 30/12: ejecución e informe · 30 y 31/12: retest de defectos · 31/12: casos de la aplicación móvil.
 
 ## 2. Casos de prueba
 
@@ -99,6 +100,21 @@ Ejecución: 29 y 30 de diciembre de 2026; retest de defectos: 30 y 31 de diciemb
 | CP-25 | Alta | Revisar la tabla `users` en DB Browser | Las contraseñas están como hash, no en texto plano | Las tres contraseñas están guardadas como hash | ✅ Pasa | [1](evidencias/CP-25-1.png) |
 | CP-26 | Alta | Reiniciar el contenedor y revisar la tabla `tickets` | Los datos se conservan y coinciden con la web | Se conservaron las 6 solicitudes, con los mismos datos que en la web | ✅ Pasa | [1](evidencias/CP-26-1.png) · [2](evidencias/CP-26-2.png) · [3](evidencias/CP-26-3.png) · [4](evidencias/CP-26-4.png) |
 
+### Aplicación móvil
+
+Ejecución: 31 de diciembre de 2026, emulador Pixel 9 con Android 17 (API 37) y el APK de la versión `v2.0.0-rc.2`. La aplicación no permite asignar técnico ni cambiar la prioridad; en CP-32, la asignación previa se hizo desde la web.
+
+| ID | Prio. | Entrada y pasos | Resultado esperado | Resultado obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| CP-27 | Alta | Iniciar sesión como técnico | Ingresa y lista las solicitudes | Mostró "Hola, Técnico de soporte" y la solicitud TD-0001 | ✅ Pasa | [1](evidencias/CP-27-1.png) |
+| CP-28 | Alta | Correo del técnico y contraseña errada | Muestra un error y no ingresa | Mostró "Credenciales incorrectas." y permaneció en el inicio de sesión | ✅ Pasa | [1](evidencias/CP-28-1.png) |
+| CP-29 | Alta | Docente: registrar una solicitud con todos los campos válidos y abrir la web | Confirma el registro y aparece en la web | Confirmó la solicitud 2; la web mostró TD-0002, Abierta y sin asignar | ✅ Pasa | [1](evidencias/CP-29-1.png) · [2](evidencias/CP-29-2.png) |
+| CP-30 | Alta | Docente: registrar una solicitud con el título vacío | Muestra el error y no la registra | Mostró "Título obligatorio (máximo 120 caracteres)." y no envió la solicitud | ✅ Pasa | [1](evidencias/CP-30-1.png) |
+| CP-31 | Alta | Docente: abrir el detalle de TD-0002 | Muestra los datos y el historial, sin opciones de gestión | Mostró el historial y "Consulta de solo lectura." | ✅ Pasa | [1](evidencias/CP-31-1.png) · [2](evidencias/CP-31-2.png) |
+| CP-32 | Alta | Técnico: pasar TD-0002 a En proceso y agregar una nota; abrir el detalle en la web | Se guardan y se ven en la web | El estado y la nota se guardaron en dos pasos y aparecieron en el historial de la web | ✅ Pasa | [1](evidencias/CP-32-1.png) · [2](evidencias/CP-32-2.png) · [3](evidencias/CP-32-3.png) |
+| CP-33 | Alta | Administrador: pasar TD-0002 a Resuelta y luego a Cerrada | Queda de solo lectura | Quedó Cerrada, con "Consulta de solo lectura." y sin opciones de gestión | ✅ Pasa | [1](evidencias/CP-33-1.png) |
+| CP-34 | Media | Con la sesión abierta, `docker compose restart`; luego Actualizar | Avisa y regresa al inicio de sesión | Regresó al inicio con "Tu sesión ha vencido. Inicia sesión nuevamente." | ✅ Pasa | [1](evidencias/CP-34-1.png) |
+
 ## 3. Defectos encontrados
 
 Severidad: Crítica, Alta, Media o Baja.
@@ -110,7 +126,7 @@ Severidad: Crítica, Alta, Media o Baja.
 | DF-03 | CP-17 | Una nota con solo espacios bloquea todo el cambio e indica que es obligatoria, aunque sin nota sí se guarda. Cambiar la prioridad, escribir espacios en la nota y guardar. | Media | #38 | Cerrado: corregido en el PR #43 y verificado con CP-17 el 31/12 |
 | DF-04 | CP-21 | Al perderse la sesión, la web avisa pero no regresa al inicio de sesión y sigue mostrando los datos anteriores. Reiniciar el servidor con la sesión abierta y pulsar Actualizar. | Media | #39 | Cerrado: corregido en el PR #44 y verificado con CP-21 el 30/12 |
 | DF-05 | CP-10 | Error de concordancia: el mensaje dice "Categoría no válido". Enviar una categoría inexistente por la API. | Baja | #40 | Cerrado: corregido en el PR #43 y verificado con CP-10 el 31/12 |
-| DF-06 | CP-22 | El encabezado del escritorio muestra el logo "TD" (nombre anterior) en vez de "SF". Iniciar sesión en la aplicación de escritorio. | Baja | #41 | Corregido en el PR #46 y verificado con CP-22 el 31/12 |
+| DF-06 | CP-22 | El encabezado del escritorio muestra el logo "TD" (nombre anterior) en vez de "SF". Iniciar sesión en la aplicación de escritorio. | Baja | #41 | Cerrado: corregido en el PR #46 y verificado con CP-22 el 31/12 |
 
 **Observaciones y mejoras (no se cuentan como defectos)**
 
@@ -122,13 +138,13 @@ Severidad: Crítica, Alta, Media o Baja.
 
 | Indicador | Valor |
 |---|---|
-| Casos diseñados | 26 |
-| Ejecutados / Aprobados / Fallidos / Bloqueados | 26 / 26 / 0 / 0 |
-| % de aprobación (aprobados / ejecutados x 100) | 100 % (ejecución inicial: 80,8 %) |
+| Casos diseñados | 34 |
+| Ejecutados / Aprobados / Fallidos / Bloqueados | 34 / 34 / 0 / 0 |
+| % de aprobación (aprobados / ejecutados x 100) | 100 % (ejecución inicial: 29 de 34, 85,3 %) |
 | Defectos por severidad | Crítica 0 · Alta 1 · Media 3 · Baja 2 (total 6: 6 corregidos y verificados) |
 | Pruebas automatizadas del backend (pytest, antes de las correcciones del PR #43) | 34 de 34 aprobadas |
 | Cobertura del backend (pytest-cov, misma medición) | 99 % (mínimo exigido: 80 %) |
 
-**Conclusión.** Se ejecutó el 100 % de los casos y no quedan defectos críticos abiertos, por lo que se cumplen los criterios de salida. Las funciones principales, los permisos por rol, la sincronización entre web y escritorio y la persistencia de los datos funcionan según lo esperado. Los seis defectos se corrigieron y se verificaron con un nuevo ciclo de pruebas, con lo que los 26 casos quedan aprobados. La aplicación móvil queda pendiente de prueba.
+**Conclusión.** Se ejecutó el 100 % de los casos y no quedan defectos críticos abiertos, por lo que se cumplen los criterios de salida. Las funciones principales, los permisos por rol, la sincronización entre web y escritorio y la persistencia de los datos funcionan según lo esperado. Los seis defectos se corrigieron y se verificaron con un nuevo ciclo de pruebas, con lo que los 26 casos iniciales quedaron aprobados. Los ocho casos de la aplicación móvil se aprobaron en la primera ejecución, sin defectos nuevos.
 
-**Uso de IA.** Claude (Anthropic) apoyó el diseño de los casos, la revisión previa de la API, la medición de cobertura y la redacción de este informe. La ejecución manual y las capturas son de Brayan David Jiménez.
+**Uso de IA.** Claude (Anthropic) apoyó el diseño de los casos, la revisión previa de la API, la medición de cobertura y la redacción de este informe. La ejecución manual y las capturas de CP-01 a CP-26 son de Brayan David Jiménez; las de CP-27 a CP-34, de Carlos Julio García Orjuela.

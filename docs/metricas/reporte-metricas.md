@@ -1,20 +1,18 @@
 # Reporte de métricas: v1 y v2
 
-Corte: 31 de diciembre de 2026, `develop` después del PR #48. La v1 es el tag `v1.0.0`.
-
-Las mediciones de código incluyen el PR #46, que cambia una línea y está en revisión.
+Corte: 31 de diciembre de 2026, `develop` después del PR #51. La v1 es el tag `v1.0.0`.
 
 ## 1. Métricas de proyecto
 
 | Indicador | Resultado |
 |---|---|
-| Issues terminados | 18 de 24 (75 %) |
-| Issues terminados dentro de su fecha límite | 12 de 13 (92 %); el #6 se cerró un día después |
+| Issues terminados | 20 de 24 (83 %) |
+| Issues terminados dentro de su fecha límite | 13 de 14 (93 %); el #6 se cerró un día después |
 | Tiempo desde la creación hasta el cierre de un issue | Mediana de 72 horas |
-| Pull Requests integrados | 23 de 25 |
+| Pull Requests integrados | 27 de 27 |
 | Tiempo desde la apertura hasta la integración de un Pull Request | Mediana de 1 hora |
 
-Siguen abiertos los issues #5, #8, #16, #18, #19 y #41. Los defectos y el issue #25 no tienen fecha límite. Los tiempos incluyen la espera, no solo el trabajo efectivo.
+Siguen abiertos los issues #5, #16, #18 y #19. Los defectos y el issue #25 no tienen fecha límite. Los tiempos incluyen la espera, no solo el trabajo efectivo.
 
 ## 2. Métricas de proceso
 
@@ -24,7 +22,7 @@ Siguen abiertos los issues #5, #8, #16, #18, #19 y #41. Los defectos y el issue 
 |---|---|---|---|
 | Integración continua | 1 | 1 | Configuración vacía del CI |
 | Revisión de código | 6 | 6 | Cuatro del PR #24, uno del PR #27 y uno del PR #45 |
-| Pruebas de sistema | 6 | 6 | DF-01 a DF-06; el DF-06 se corrigió y verificó en la rama del PR #46, pendiente de integrar al corte |
+| Pruebas de sistema | 6 | 6 | DF-01 a DF-06 |
 | **Total** | **13** | **13** | |
 
 El 54 % de los hallazgos se detectó antes de las pruebas de sistema.
@@ -37,8 +35,8 @@ El 54 % de los hallazgos se detectó antes de las pruebas de sistema.
 | Pruebas automatizadas del móvil | No existía | 62: 29 unitarias y 33 instrumentadas |
 | Cobertura de líneas o sentencias del backend | 96,95 % | 98,7 % |
 | Ramas cubiertas por completo | 75,65 % | 90 % |
-| Casos manuales aprobados en la primera ejecución | Sin registro | 21 de 26 (81 %) |
-| Casos manuales aprobados después del retest (PR #48) | Sin registro | 26 de 26 (100 %) |
+| Casos manuales aprobados en la primera ejecución | Sin registro | 29 de 34 (85 %) |
+| Casos manuales aprobados después del retest | Sin registro | 34 de 34 (100 %) |
 
 Las coberturas orientan la comparación, pero no son equivalentes: usan lenguajes y herramientas distintos. La cobertura móvil no se midió. El CI ejecuta las pruebas unitarias del móvil; las instrumentadas se ejecutan en un emulador.
 
@@ -46,8 +44,8 @@ Las coberturas orientan la comparación, pero no son equivalentes: usan lenguaje
 
 | Indicador | Resultado |
 |---|---|
-| Ejecuciones exitosas del CI | 52 de 53 (98 %) |
-| Pull Requests integrados con aprobación de otro integrante | 21 de 23 (91 %) |
+| Ejecuciones exitosas del CI | 62 de 63 (98 %) |
+| Pull Requests integrados con aprobación de otro integrante | 25 de 27 (93 %) |
 
 ## 3. Métricas de producto
 
@@ -79,13 +77,13 @@ Radon clasifica todos los archivos del backend en el nivel A, el más alto (más
 | Versión probada | Defectos | Líneas de código | Densidad |
 |---|---|---|---|
 | Commit `39146ad`: backend, web y escritorio | 6 encontrados | 794 | 7,6 por cada 1.000 líneas |
-| Versión actual con el PR #46: mismos componentes | 0 conocidos sin corregir | 1.277 | 0 |
+| Versión actual: mismos componentes | 0 conocidos sin corregir | 1.277 | 0 |
 
-Las líneas excluyen comentarios, espacios en blanco, HTML y CSS. La v1 no tiene densidad porque no se le aplicó el mismo plan de pruebas. El móvil no se incluye porque no forma parte de los casos manuales.
+Las líneas excluyen comentarios, espacios en blanco, HTML y CSS. La v1 no tiene densidad porque no se le aplicó el mismo plan de pruebas. El móvil no se incluye en la densidad porque se probó después; sus ocho casos manuales no encontraron defectos.
 
 ## 4. Conclusión
 
-La v2 reduce la complejidad promedio en los tres componentes que ya existían, amplía las pruebas y corrige los defectos encontrados. Las prioridades son dividir `TicketDetailDialog.show` y ejecutar casos manuales en la aplicación móvil.
+La v2 reduce la complejidad promedio en los tres componentes que ya existían, amplía las pruebas y corrige los defectos encontrados. Las prioridades son dividir `TicketDetailDialog.show` y hacer pruebas de carga y de accesibilidad.
 
 ## 5. Cómo repetir la medición
 
