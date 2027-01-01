@@ -24,7 +24,7 @@ final class TicketListPanel extends JPanel {
     TicketListPanel(Runnable onLogout, Runnable onRefresh, Runnable onCreate, Runnable onDetail){
         super(new BorderLayout(0,0));setBackground(BG);
         JPanel top=panel(new BorderLayout(10,0),DARK);top.setBorder(new EmptyBorder(18,24,18,24));
-        JLabel brand=label("TD  SupportFlow  |  Escritorio",21,true);brand.setForeground(Color.WHITE);account.setForeground(Color.WHITE);top.add(brand,BorderLayout.WEST);
+        JLabel brand=label("SF  SupportFlow  |  Escritorio",21,true);brand.setForeground(Color.WHITE);account.setForeground(Color.WHITE);top.add(brand,BorderLayout.WEST);
         JPanel right=panel(new FlowLayout(FlowLayout.RIGHT,12,0),DARK);right.add(account);right.add(logout);top.add(right,BorderLayout.EAST);add(top,BorderLayout.NORTH);
         JPanel body=panel(new BorderLayout(0,15),BG);body.setBorder(new EmptyBorder(24,24,16,24));
         JPanel heading=panel(new BorderLayout(),BG);JPanel titles=vertical(BG);titles.add(count);titles.add(muted("Gestión y seguimiento de solicitudes"));heading.add(titles,BorderLayout.WEST);
